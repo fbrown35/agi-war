@@ -1,0 +1,7 @@
+*
+!game
+!game/**
+!site
+!site/**
+!vercel.json
+.DS_Store

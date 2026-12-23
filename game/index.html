@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>AGI WAR</title>
+<style>
+:root{--ink:#10262c;--paper:#f4ead4;--line:#f4ead433;--mint:#8ff0cf;--rose:#ff7a5c;--gold:#ffc861}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:13px/1.45 "Apple SD Gothic Neo",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default;word-break:keep-all}
+p{text-wrap:balance}
+canvas{position:absolute;display:block}
+button{font:inherit;color:inherit;background:#17353c;border:1px solid var(--line);border-radius:3px;cursor:pointer}
+button:hover{border-color:var(--paper)}button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.bar{position:absolute;display:flex;gap:18px;align-items:center;background:#10262cee;border:1px solid var(--line);border-radius:4px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.bar b{font-size:16px}.bar i{display:inline-block;width:11px;height:11px;margin-right:6px}
+#res .m{background:var(--gold);clip-path:polygon(0 0,65% 0,100% 35%,100% 100%,0 100%)}#res .g{background:#b99cff;clip-path:polygon(0 15%,40% 15%,50% 30%,100% 30%,100% 100%,0 100%)}
+#res .c{background:repeating-linear-gradient(90deg,#10262c 0 1px,#7fd4ff 1px 4px);border:2px solid #7fd4ff}
+#sys{gap:6px;padding:5px}#sys button{padding:4px 10px}
+#hud{position:absolute;display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1010px) minmax(180px,1fr);height:168px;background:#0a181c;border-top:1px solid var(--line)}
+.wing{padding:12px 16px 8px;min-width:0;font-size:12px;overflow:hidden}.wing p{margin:2px 0 0;text-wrap:wrap}.wing>b{color:var(--gold);font-size:14px}
+#con{display:flex;background:#10262c;border:1px solid var(--line);border-bottom:0;border-top:3px solid var(--fc,var(--gold));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+#info{width:270px;flex:none;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border-right:1px solid var(--line);overflow:hidden}
+#squad{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#squad button{padding:2px 7px;font-size:12px}
+#info h3{margin:0 0 2px;font-size:17px;line-height:1.2;font-weight:800}#info p{margin:0;opacity:.8}
+#cmds{flex:1;min-width:0;display:grid;grid-template:1fr 1fr/repeat(5,1fr);gap:6px;padding:10px}#cmds.two{grid-template-columns:1fr 1fr}
+#quick{width:148px;flex:none;border-left:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:5px}#quick>button{padding:3px 8px;text-align:left}#quick kbd{font:700 11px ui-monospace,monospace;color:var(--gold)}#quick .off{opacity:.5}#sets{display:flex;flex-wrap:wrap;gap:4px}#sets button{padding:1px 6px}
+#cmds button{min-width:0;overflow:hidden;padding:5px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+#cmds button b{font-size:13px;line-height:1.2}#cmds small{opacity:.85;line-height:1.25;font-size:11.5px}#face{position:static;width:80px;height:80px;flex:none;background:#24505a;border:1px solid var(--line);border-radius:3px}.story{color:var(--gold)}#cmds .off{opacity:.45}#cmds kbd{font:700 11px ui-monospace,monospace;color:var(--gold);float:right}
+#toast{position:absolute;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);font-weight:700;padding:7px 16px;border-radius:3px;opacity:0;transition:opacity .2s;pointer-events:none}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#10262cb8;padding:20px}
+#menu h1{font-size:74px;line-height:1;margin:0;font-weight:900;letter-spacing:-.05em}#menu p{margin:0;max-width:62ch;text-align:center;font-size:15px}
+.cards{display:flex;gap:16px}.card{width:252px;padding:0 18px 16px;text-align:left;background:#16323a;border-width:2px}
+.card[aria-pressed=true]{border-color:var(--c);background:#1d424b}.card canvas{position:static;width:212px;height:112px}
+.card h2{margin:0 0 4px;font-size:22px;color:var(--c)}.card p{text-align:left!important;font-size:13px!important;margin-bottom:6px!important}
+.row{display:flex;gap:10px;align-items:center}.row button{padding:9px 18px}.row button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.go{background:var(--gold)!important;color:var(--ink)!important;font-weight:800;font-size:16px}
+#talk{position:absolute;pointer-events:none;background:#10262cee;border:1px solid var(--line);border-radius:4px;padding:8px 12px}#talk p{margin:0;text-wrap:wrap}
+#bars div{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:5px;font-size:12px}#bars i{width:100%;height:4px;margin-top:2px;background:linear-gradient(90deg,var(--t) var(--v),#ffffff22 0)}
+#help{position:absolute;inset:0;z-index:2;background:#0a181cee;overflow:auto;display:grid;place-items:center;padding:24px}#help>div{max-width:980px}#help h2{font-size:30px;margin:0 0 12px;letter-spacing:-.03em}#help h3{margin:0 0 6px;color:var(--gold);font-size:15px}.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 44px;margin-bottom:22px}.keys p{display:flex;gap:12px;margin:4px 0}.keys kbd{flex:0 0 148px;font:700 12px ui-monospace,monospace;color:var(--mint)}#help ol{margin:0 0 20px;padding-left:20px;font-size:14px}#help button{padding:9px 22px}
+#talk{display:flex;gap:12px;align-items:center;width:460px;border-left:4px solid var(--c)}#talk b{color:var(--c)}#talk p{font-size:15px}#who{position:static;width:64px;height:64px;flex:none}
+[hidden]{display:none!important}
+</style>
+<canvas id="map"></canvas><canvas id="cv"></canvas>
+<div id="res" class="bar" hidden><span><i class="m"></i><b id="rm"></b></span><span><i class="g"></i><b id="rg"></b></span><span><i class="c"></i><b id="rc"></b></span><span id="re"></span><span>인구 <b id="rp"></b></span><span id="rv"></span><span id="rt"></span></div>
+<div id="sys" class="bar"><button id="bhelp">단축키</button><button id="bmute">소리 끄기</button><button id="bpause" hidden>일시정지</button><button id="bquit">나가기</button></div>
+<div id="hud" hidden><section id="plot" class="wing"><b></b><p></p></section>
+<section id="con"><div id="info"><canvas id="face" width="160" height="160"></canvas><div><h3></h3><p></p><div id="squad"></div></div></div><div id="cmds"></div><div id="quick"></div></section>
+<section class="wing"><b>전황</b><div id="bars"></div><small id="grid"></small></section></div>
+<div id="talk" role="status" hidden><canvas id="who" width="128" height="128"></canvas><div><b></b><p></p></div></div>
+<div id="toast" role="status"></div>
+<div id="menu"></div><div id="help" role="dialog" aria-label="단축키" hidden></div>
+<script src="sim.js"></script><script src="story.js"></script><script src="art.js"></script><script src="voice.js"></script><script src="help.js"></script><script src="audio.js"></script><script src="main.js"></script>
+</html>
