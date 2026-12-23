@@ -25,8 +25,8 @@ const Sound = (() => {
     s.connect(b); b.connect(g); send(g); s.start(t, Math.random() * .3, len);
   }
   // ── 벌레의 말: 성대 대신 몸을 떨고 턱을 부딪친다. [울음 높이, 떨림 빠르기, 길이, 턱 소리 수, 쉿 소리 높이] ──
-  const BUG = { worker: [190, 26, .34, 3, 2100], scout: [540, 48, .5, 2, 5200], a: [120, 34, .32, 5, 2900], b: [82, 11, .6, 1, 700], c: [48, 17, .85, 2, 420], mite: [620, 40, .16, 4, 4300] };
-  const CRY = { worker: ['또르르르.', '또르? 또르.'], scout: ['찌르르르...', '깜빡, 깜빡.'], a: ['카작! 카작!', '키이이...'], b: ['꾸르르르륵.', '부글... 부글...'], c: ['그으으으응.', '쿠구구구...'], mite: ['톡! 톡톡!', '찍!'] };
+  const BUG = { worker: [190, 26, .34, 3, 2100], scout: [540, 48, .5, 2, 5200], a: [120, 34, .32, 5, 2900], b: [82, 11, .6, 1, 700], c: [48, 17, .85, 2, 420], mite: [620, 40, .16, 4, 4300], golem: [34, 9, 1.1, 3, 260], enkidu: [92, 21, .8, 1, 900], troll: [58, 13, .95, 1, 520], typhon: [140, 31, 1, 6, 6200], wurm: [40, 24, 1.2, 5, 1500] };
+  const CRY = { worker: ['또르르르.', '또르? 또르.'], scout: ['찌르르르...', '깜빡, 깜빡.'], a: ['카작! 카작!', '키이이...'], b: ['꾸르르르륵.', '부글... 부글...'], c: ['그으으으응.', '쿠구구구...'], mite: ['톡! 톡톡!', '찍!'], golem: ['쿠웅... 드드득.', '돌... 일어난다.'], enkidu: ['우오오오!', '크흥! 숲이 부른다.'], troll: ['그르르... 배고프다.', '쿠헤헤.'], typhon: ['쉬이이익! 콰르릉!', '쉿... 쉿... 쉿.'], wurm: ['크와아아악!', '드르르르륵... 꿀꺽.'] };
   function chirp(u, order) {
     const [f, rate, len, n, hiss] = BUG[u], k = (order ? 1.25 : 1) * (.94 + Math.random() * .12), t = ac.currentTime, l = len / k;
     const o = ac.createOscillator(), o2 = ac.createOscillator(), am = ac.createGain(), lfo = ac.createOscillator(), dep = ac.createGain(), f1 = ac.createBiquadFilter(), g = env(2, t, l, .03);
@@ -40,6 +40,7 @@ const Sound = (() => {
   const MOUTH = {
     'dawn/worker': { rate: 1.12 }, 'dawn/scout': { rate: 1.04 }, 'dawn/a': { rate: .8 }, 'dawn/b': { rate: .93 }, 'dawn/c': { rate: .75 },
     'on/worker': { rate: 1.08, ring: 88 }, 'on/scout': { rate: 1.2, ring: 130 }, 'on/a': { rate: 1, ring: 62 }, 'on/b': { rate: 1, ring: 74 }, 'on/c': { rate: .82, ring: 41 }, 'on/grok': { rate: .66, ring: 27, dirt: 14 },
+    'on/fg': { rate: 1, ring: 96 }, 'on/op': { rate: .84, ring: 48 }, 'on/ut': { rate: 1.14, ring: 120 }, 'on/at': { rate: .74, ring: 30, dirt: 4 }, 'dawn/fg': { rate: 1.04, ring: 160 }, 'dawn/op': { rate: .86, ring: 70 }, 'dawn/ut': { rate: 1.16, ring: 180 }, 'dawn/at': { rate: .85, ring: 55 },
     nv: { rate: 1, ring: 110 }, ss: { rate: .74, ring: 33, dirt: 3 }, hx: { rate: .95, ring: 58 }, as: { rate: 1.1, ring: 150 },
   };
   function speak(key, i) {
@@ -76,6 +77,9 @@ const Sound = (() => {
     'dawn/a': k => { tone(330 * k, .16, { type: 'square', vol: .05, to: 300 }); tone(871 * k, .22, { type: 'triangle', vol: .08 }); noise(.05, 900, .26, 1); }, 'dawn/b': k => { noise(.02, 3200, .3, 3); tone(480 * k, .1, { to: 960 * k, type: 'square', vol: .035, at: .02 }); },
     'dawn/c': k => { noise(.2, 260 * k, .5, .8); tone(150 * k, .24, { to: 48, vol: .24 }); noise(.03, 3000, .2, 3, .18); }, 'dawn/tower': () => { tone(620, .14, { type: 'square', vol: .035, wob: 120, rate: 45 }); },
     'on/grok': () => { tone(110, .4, { to: 42, type: 'sawtooth', vol: .13, wob: 30, rate: 33 }); noise(.22, 1300, .4, 1.5, 0, 400); },
+    fg: () => { tone(1700, .12, { to: 300, type: 'sawtooth', vol: .06, wob: 400, rate: 60 }); noise(.09, 5200, .22, 2); }, op: () => { tone(105, .22, { to: 52, vol: .3 }); noise(.07, 700, .4, 1); tone(410, .12, { type: 'triangle', vol: .05 }); },
+    ut: () => { noise(.03, 2600, .35, 4); tone(700, .07, { to: 260, type: 'square', vol: .045 }); }, at: () => { tone(72, .32, { to: 30, vol: .38 }); noise(.16, 380, .5, .9); tone(230, .2, { to: 180, type: 'square', vol: .035 }); },
+    golem: () => { tone(56, .4, { to: 26, vol: .4 }); noise(.3, 240, .55, .7); }, enkidu: () => { tone(130, .16, { to: 58, vol: .28 }); noise(.06, 1100, .35, 2); }, troll: () => { tone(82, .26, { to: 40, vol: .34 }); noise(.12, 520, .45, 1); }, typhon: () => { noise(.3, 4200, .3, .8, 0, 500); tone(1900, .16, { to: 160, type: 'sawtooth', vol: .06, wob: 500, rate: 45 }); }, wurm: () => { noise(.2, 900, .5, 1.4, 0, 260); tone(66, .3, { to: 34, type: 'sawtooth', vol: .16, wob: 14, rate: 26 }); noise(.03, 3200, .4, 5, .16); },
     nv: () => { for (let i = 0; i < 5; i++) { tone(900 + i * 140, .06, { to: 420, type: 'square', vol: .028, at: i * .03 }); } }, ss: () => { tone(120, .22, { to: 80, type: 'triangle', vol: .22 }); tone(540, .18, { type: 'triangle', vol: .05 }); noise(.06, 500, .3); },
     hx: () => [660, 990].forEach((f, i) => tone(f, .22, { vol: .06, at: i * .04 })), as: () => { tone(3300, .5, { to: 2400, vol: .06 }); tone(60, .5, { to: 40, vol: .08, at: .08 }); noise(.4, 7000, .08, 4, .05); },
   };
@@ -88,9 +92,11 @@ const Sound = (() => {
   };
   const fx = {
     select: f => voice[f](1), order: f => voice[f](1.25),
-    hit: ([f, u, form]) => (HIT[u] || HIT[f + '/' + u] || HIT[f + '/a'])((form ? .82 : 1) * (.95 + Math.random() * .1)), fall: ([f, u]) => FALL[f](u === 'c' || u === 'grok' ? .6 : 1),
+    hit: ([f, u, form]) => (HIT[u] || HIT[f + '/' + u] || HIT[f + '/a'])((form ? .82 : 1) * (.95 + Math.random() * .1)), fall: ([f, u]) => FALL[f](u === 'c' || u === 'grok' || HIT[u] ? .6 : 1),
     morph: () => { tone(110, 1.1, { to: 880, type: 'sawtooth', vol: .06 }); [523, 784, 1047].forEach((f, i) => tone(f, .7, { vol: .09, at: .5 + i * .1 })); },
     cast: f => ({ brood: () => { noise(.3, 2600, .3, 2); tone(700, .25, { to: 180, type: 'sawtooth', vol: .06 }); }, on: () => [880, 1109, 1319].forEach((h, i) => tone(h, .18, { vol: .09, at: i * .04 })), dawn: () => [659, 494, 988].forEach((h, i) => tone(h, .1, { type: 'square', vol: .05, at: i * .08 })) })[f](),
+    shock: () => { tone(90, .6, { to: 1400, type: 'sawtooth', vol: .09, wob: 300, rate: 50 }); noise(.5, 3500, .35, 1, .05, 900); }, shield: () => [330, 495, 660].forEach((f, i) => tone(f, .5, { type: 'triangle', vol: .1, at: i * .05 })),
+    flash: () => { noise(.16, 1200, .35, 2, 0, 6000); tone(420, .16, { to: 1700, type: 'square', vol: .05 }); }, laser: () => { tone(2600, .5, { to: 700, type: 'sawtooth', vol: .07, wob: 40, rate: 80 }); tone(70, .5, { to: 45, vol: .22 }); noise(.45, 6500, .16, 3); }, burrow: () => { noise(.7, 160, .8, .7, 0, 420); tone(48, .7, { to: 90, vol: .32, wob: 12, rate: 18 }); },
     dig: () => tone(1150 + Math.random() * 300, .06, { type: 'triangle', vol: .035 }),
     boom: () => { noise(1, 200, .9, .6, 0, 60); tone(90, .8, { to: 26, vol: .4 }); for (let i = 0; i < 5; i++) noise(.06, 1200 + Math.random() * 2500, .2, 2, .1 + Math.random() * .5); },
     spot: () => { tone(988, .12, { vol: .1 }); tone(1319, .3, { vol: .1, at: .11 }); },

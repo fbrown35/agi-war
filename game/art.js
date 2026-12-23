@@ -160,11 +160,73 @@ const Art = (() => {
     c1(c, p, m) { dawn.c(c, p, m, 1); }, c3(c, p, m) { dawn.c(c, p, m, 2); },
   };
 
+  // ── 마지막 단계: 로봇과 거대 생물 ──
+  // 온이 만든 로봇은 상아색 껍질에 분홍 눈, 사람이 만든 로봇은 주황 도장에 초록 눈과 손으로 붙인 장비
+  const LOOK = { on: ['#ffffff', '#c9cdea', '#6f74a6', '#2b2f66', '#ff5f9f', '#8f9bff'], dawn: ['#fff3dd', '#f3a24f', '#8c451d', '#2b3a43', '#7dffb0', '#8fe0ff'] };
+  const limb = (c, x, y, kx, ky, ex, ey, w, a, b) => { S(c, `M${x} ${y}L${kx} ${ky}L${ex} ${ey}`, null, b, w + 1.6); S(c, `M${x} ${y}L${kx} ${ky}L${ex} ${ey}`, null, a, w); disc(c, kx, ky, w * .62, b); };
+  const walk = (c, p, m, xs, w, [a, , b, d], y = 2) => xs.forEach((x, i) => { const q = Math.sin(p + i * 3) * 4 * m; limb(c, x, y, x + 2 + q * .4, 7, x + q, 13, w, i ? a : '#a9a9b8', b); S(c, `M${x + q - 2} 14L${x + q + 4} 14`, null, d, 3); });
+  const bots = f => { const L = LOOK[f], [a, b, d, k, eyeC, amp] = L, ai = f === 'on'; return {
+    fg(c, p, m) { // 피규어: 매끈한 몸, 거울 얼굴, 손끝의 전기
+      walk(c, p, m, [-3.500, 3], 4, L); limb(c, -6, -11, -11, -5, -8, 1, 3.200, b, d); S(c, 'M-7 -14Q0 -17 7 -14L5 -2Q0 4-5 -2Z', lin(c, -7, -14, 7, 2, a, b, d)); S(c, 'M-3 -6L3 -6M-2.500 -3L2.500 -3', null, k, 1); disc(c, 0, -10.500, 2.200, amp); glow(c, 0, -10.500, 7, amp + 'bb');
+      S(c, 'M-4 -17Q-6 -29 1 -29Q8 -29 6 -18Q1 -14-4 -17Z', lin(c, -5, -29, 6, -16, a, b, d)); S(c, 'M-1 -18Q-3 -27 3 -27Q8 -26 6 -19Q3 -16-1 -18Z', k); S(c, 'M1 -23L5.500 -22.500', null, eyeC, 1.700); glow(c, 4, -22.500, 5, eyeC + 'cc');
+      const w = Math.sin(p) * 1.500; limb(c, 6, -12, 12, -9 + w, 18, -13 + w, 3.200, a, d); for (let i = 0; i < 3; i++) { const q = p * 3 + i * 2.100; S(c, `M18 ${-13 + w}l${3 + Math.cos(q) * 3} ${-3 + Math.sin(q) * 4}l${3} ${2 + Math.cos(q * 2) * 3}l3 ${-3 + i * 2}`, null, i ? amp : '#fff', 1.200); } glow(c, 20, -13 + w, 10, amp + 'cc');
+      if (!ai) { S(c, 'M-10 -15L-6 -16L-6 -5L-10 -5Z', '#51636e'); S(c, 'M-8 -15Q-10 -24-3 -21', null, '#ffd27a', 1.300); }
+    },
+    op(c, p, m) { // 옵티머스: 넓은 어깨와 큰 주먹. 사람 것은 방패를 든다
+      walk(c, p, m, [-5, 5], 6, L); limb(c, -10, -13, -17, -7, -15, 2, 5.500, b, d); orb(c, -15, 3, 4.500, a, b, d); S(c, 'M-12 -18L12 -18L9 -4L6 2L-6 2L-9 -4Z', lin(c, -12, -18, 12, 2, a, b, d)); S(c, 'M-8 -15L-1.500 -15L-1.500 -8L-7 -8ZM8 -15L1.500 -15L1.500 -8L7 -8Z', k); S(c, 'M-5 -4L5 -4M-4 -1L4 -1', null, d, 1.500); glow(c, 0, -11, 8, amp + '99');
+      c.beginPath(); c.roundRect(-5.500, -29, 12, 11, 4); c.fillStyle = lin(c, -5, -29, 6, -18, a, b, d); c.fill(); S(c, 'M-2 -24.500L6.500 -24.500L6.500 -21.500L-1 -21.500Z', k); S(c, 'M1 -23L6 -23', null, eyeC, 1.600); glow(c, 4, -23, 5, eyeC + 'cc'); for (const x of [-12, 12]) orb(c, x, -16, 5, a, b, d);
+      const w = Math.sin(p) * 1.300; if (ai) { limb(c, 11, -14, 18, -10 + w, 23, -4 + w, 5.500, a, d); orb(c, 24, -3 + w, 5.500, a, b, d); S(c, `M22 ${-6 + w}L28 ${-5 + w}M22 ${-3 + w}L29 ${-2 + w}`, null, d, 1); }
+      else { S(c, `M15 -19L25 -16L26 0Q22 9 17 11Q12 4 13 -8Z`, lin(c, 13, -19, 26, 11, '#e9fbff', '#6fb6d8', '#23586f'), '#c9f4ff', 1); S(c, 'M18 -13L22 -12L22 -4L19 -2Z', '#ffa24d'); glow(c, 20, -5, 13 + w * 2, '#8fe0ff77'); }
+    },
+    ut(c, p, m) { // 유니트리: 네발. 머리 대신 감지기
+      for (const [x, o, far] of [[-11, 0, 1], [9, 3, 1], [-8, 3, 0], [12, 0, 0]]) { const q = Math.sin(p + o) * 5 * m; limb(c, x, 0, x - 4 + q * .3, 6, x + q, 13, 3, far ? d : a, far ? k : d); disc(c, x + q, 13.500, 2, k); }
+      S(c, 'M-16 -8Q-14 -12-8 -12L10 -12Q15 -11 15 -6L13 1L-14 1Q-17 -2-16 -8Z', lin(c, 0, -12, 0, 2, a, b, d)); S(c, 'M-10 -8L6 -8M-10 -4L6 -4', null, k, 1.300); S(c, 'M13 -10L19 -15L25 -12L24 -5L16 -3Z', lin(c, 13, -15, 25, -3, a, b, d)); S(c, 'M20 -12L25 -11L24.300 -7L20 -7.500Z', k); disc(c, 22.500, -9.500, 1.700, eyeC); glow(c, 23, -9.500, 7, eyeC + 'dd');
+      if (ai) { S(c, 'M-15 -10Q-22 -14-24 -8', null, d, 2); glow(c, -24, -8, 5, amp + 'cc'); S(c, 'M-4 -12L-1 -17L2 -12Z', b); } else { S(c, 'M-10 -12L-10 -16L4 -16L4 -12Z', '#51636e'); S(c, 'M-8 -16L-10 -27', null, '#51636e', 1.200); S(c, `M-10 -27Q-15 ${-28 + Math.sin(p) * 2}-19 -25L-18 -20Q-14 ${-23 + Math.sin(p) * 2}-9.500 -21Z`, '#ff7a5c'); disc(c, 0, -17, 1.600, '#fff3b0'); }
+    },
+    at(c, p, m) { // 아틀라스: 가장 굵은 몸과 고리 얼굴. 온은 망치 팔, 사람은 어깨 레이저
+      walk(c, p, m, [-6, 6], 7.500, L); limb(c, -12, -14, -20, -8, -18, 3, 6.500, b, d); S(c, 'M-21 1L-14 1L-14 8L-22 8Z', k); S(c, 'M-15 -20L13 -20L15 -10L8 3L-8 3L-15 -9Z', lin(c, -14, -20, 13, 3, a, b, d)); S(c, 'M-9 -15L8 -15L6 -5L-6 -5Z', k); for (let i = 0; i < 3; i++) S(c, `M${-6 + i * 5} -13.500L${-5.500 + i * 5} -6.500`, null, amp, 1.700); S(c, 'M-13 -8L-8 2M13 -8L8 2', null, d, 1.500);
+      disc(c, 2, -25, 6.500, d); disc(c, 2, -25, 5.300, k); S(c, 'M2 -25m-3.600 0a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0-7.200 0', null, eyeC, 1.700); glow(c, 2, -25, 11 + Math.sin(p) * 1.500, eyeC + '99');
+      const w = Math.sin(p) * 1.500; limb(c, 12, -15, 20, -11 + w, 23, 0 + w, 6.500, a, d); if (ai) { S(c, `M17 ${-1 + w}L29 ${-2 + w}L30 ${8 + w}L18 ${9 + w}Z`, lin(c, 17, -2, 30, 9, a, b, d)); S(c, `M19 ${3 + w}L29 ${2.500 + w}`, null, eyeC, 1.500); } else { S(c, `M20 ${1 + w}L26 ${1 + w}L25 ${7 + w}L20 ${7 + w}Z`, k); S(c, 'M-10 -27L-12 -21L-2 -21L-3 -27Z', '#51636e'); S(c, 'M-11 -31L16 -33L16 -29L-11 -26Z', lin(c, 0, -33, 0, -26, '#dfe9ec', '#5d7280')); disc(c, 17, -31, 2.600, '#ff5b3d'); glow(c, 18, -31, 9 + w * 2, '#ff7a5ccc'); }
+    },
+  }; };
+  Object.assign(on, bots('on')); Object.assign(dawn, bots('dawn'));
+  Object.assign(brood, {
+    golem(c, p, m) { // 골렘: 흙과 바위가 일어선 몸
+      for (const [x, o] of [[-8, 3], [7, 0]]) { const q = Math.sin(p + o) * 2.500 * m; S(c, `M${x - 6 + q} 14L${x - 5} 1L${x + 5} 1L${x + 7 + q} 14Z`, lin(c, x - 5, 0, x + 6, 14, '#9c8a72', '#4b3d30')); }
+      S(c, 'M-14 -17L-25 -13L-29 0L-25 9L-16 8L-15 -4Z', lin(c, -28, -14, -14, 9, '#a59379', '#5a4a3a', '#2c231b')); S(c, 'M-17 -16L-9 -23L8 -24L17 -17L14 0L6 5L-9 5L-16 -2Z', lin(c, -14, -24, 14, 5, '#c0ad90', '#77654f', '#372c22')); S(c, 'M-9 -23L-4 -13L-16 -8M-4 -13L6 -9L14 -15M6 -9L3 5', null, '#2c231b', 1.300); S(c, 'M-5 -12L0 -5L-3 1M0 -5L6 -3', null, '#c8ff5a', 1.800); glow(c, 0, -5, 11 + Math.sin(p) * 2, '#c8ff5aaa');
+      S(c, 'M-17 -16Q-12 -25-3 -24Q-6 -18-17 -16ZM8 -24Q15 -23 17 -17Q11 -17 8 -24Z', '#7fb542'); S(c, 'M0 -22L3 -31L13 -31L16 -23L10 -18Z', lin(c, 0, -31, 15, -18, '#bfae93', '#65543f')); S(c, 'M7 -26.500L13 -25.500', null, '#c8ff5a', 2); glow(c, 11, -26, 6, '#c8ff5acc'); S(c, 'M4 -31Q6 -37 10 -35', null, '#7fb542', 1.500); disc(c, 10, -35, 2, '#a4d85c');
+      const w = Math.sin(p) * 1.500; S(c, `M14 -16L24 -12L28 ${-1 + w}L30 ${9 + w}L19 ${10 + w}L17 -2Z`, lin(c, 14, -16, 29, 10, '#c0ad90', '#6b5943', '#2c231b')); S(c, `M19 ${3 + w}L29 ${2 + w}M23 ${3 + w}L24 ${10 + w}`, null, '#2c231b', 1.200);
+    },
+    enkidu(c, p, m) { // 엔키두: 황소 뿔을 단 털북숭이 들사람
+      for (const [x, o] of [[-5, 3], [5, 0]]) { const q = Math.sin(p + o) * 4 * m; S(c, `M${x} 1L${x + 2 + q * .4} 7L${x + q} 13`, null, '#6b3d22', 6.500); S(c, `M${x + q - 3} 14L${x + q + 4} 14`, null, '#2b1710', 3); }
+      S(c, 'M-10 -14Q-20 -10-19 -1L-16 5', null, '#a9673a', 6); S(c, 'M-12 -17Q0 -23 12 -17Q13 -6 8 4L-8 4Q-13 -6-12 -17Z', lin(c, -11, -20, 11, 4, '#d99a5f', '#9a5a32', '#4d2616')); S(c, 'M-9 0L-10 8L-5 5L-2 10L2 5L6 9L9 0Z', '#7fb542'); S(c, 'M-7 -13L-1 -10M8 -13L2 -10M0 -9L0 -2', null, '#6b3d22', 1.200);
+      S(c, 'M-9 -13Q-14 -31 2 -32Q15 -31 12 -15Q8 -9 2 -10Q-4 -9-9 -13Z', lin(c, -8, -32, 10, -10, '#7a4526', '#3d1f12')); orb(c, 5, -20, 6, '#f0bd8a', '#c27f4c', '#7a4526'); S(c, 'M0 -17Q6 -9 11 -17L9 -8Q5 -4 1 -9Z', '#5a2f1a'); eye(c, 8, -21, 1.500, '#c8ff5a'); glow(c, 8, -21, 5, '#c8ff5aaa');
+      S(c, 'M-4 -28Q-16 -30-15 -41Q-9 -34 1 -31ZM8 -30Q20 -32 20 -42Q12 -37 4 -32Z', lin(c, 0, -42, 0, -28, '#fff4d6', '#9c7a4a')); const w = Math.sin(p) * 2; S(c, `M11 -14Q20 -12 22 ${-4 + w}`, null, '#c98450', 6); S(c, `M17 ${10 + w}L27 ${-22 + w}`, null, '#5a3520', 3.500); S(c, `M27 ${-22 + w}Q19 ${-29 + w} 25 ${-34 + w}M27 ${-22 + w}Q34 ${-26 + w} 32 ${-31 + w}`, null, '#5a3520', 2); disc(c, 25, -33 + w, 2.600, '#a4d85c'); disc(c, 31, -29 + w, 2.200, '#a4d85c');
+    },
+    troll(c, p, m) { // 트롤: 구부정한 등, 큰 코, 통나무 몽둥이
+      for (const [x, o] of [[-6, 3], [6, 0]]) { const q = Math.sin(p + o) * 3 * m; S(c, `M${x} 1L${x + q} 12`, null, '#4d6b5a', 8); S(c, `M${x + q - 4} 14L${x + q + 5} 14`, null, '#2c4036', 3.500); }
+      S(c, 'M-14 -12Q-25 -4-20 8', null, '#5f8370', 7); S(c, 'M-19 0Q-23 -20-5 -25Q13 -26 14 -10Q14 4 4 6L-11 6Q-18 6-19 0Z', lin(c, -16, -25, 12, 6, '#a9cbb0', '#5f8a74', '#26433a')); S(c, 'M-17 -9Q-14 -20-4 -23', null, '#d8f0d0', 1.700); for (const [x, y, r] of [[-12, -14, 2.200], [-6, -19, 1.600], [-14, -5, 1.700]]) disc(c, x, y, r, '#7fb542'); S(c, 'M-13 5L-10 -1L8 -1L6 6Z', '#6b4a2f');
+      S(c, 'M3 -13Q2 -27 14 -27Q24 -25 22 -14Q18 -7 10 -7Q4 -8 3 -13Z', lin(c, 4, -27, 22, -8, '#b9d8bc', '#5f8a74', '#2f5146')); S(c, 'M18 -20Q29 -20 27 -13Q22 -11 17 -14Z', '#8fb59a'); S(c, 'M3 -20L-5 -26L5 -25Z', '#8fb59a'); eye(c, 16, -21, 1.700, '#ffcf4a'); S(c, 'M9 -11L21 -10', null, '#26433a', 1.500); S(c, 'M11 -11L12 -16L14 -11ZM18 -10.500L19 -14.500L20.500 -10.500Z', '#fff6dc'); S(c, 'M8 -27Q9 -34 4 -35M12 -27Q14 -35 11 -38', null, '#3d2a1a', 1.500);
+      const w = Math.sin(p) * 2; S(c, `M11 -10Q21 -6 22 ${1 + w}`, null, '#86b096', 7); S(c, `M17 ${7 + w}L25 ${-20 + w}L34 ${-17 + w}L25 ${9 + w}Z`, lin(c, 18, 0, 32, 0, '#a5774a', '#4b2f1b')); S(c, `M25 ${-20 + w}L29 ${-24 + w}M31 ${-12 + w}L36 ${-13 + w}`, null, '#6b4a2f', 2.500); glow(c, -8, -10, 9 + Math.sin(p) * 2, '#9dff7a55');
+    },
+    typhon(c, p) { // 티폰: 뱀 다리와 여러 뱀 머리, 폭풍을 두른 거인
+      glow(c, 0, -14, 30, '#7fd0ff55'); for (const [d, col] of [[-1, '#2f6a5a'], [1, '#3f8a6c']]) S(c, `M${d * 3} 0Q${d * 22} 2 ${d * 19} 9Q${d * 12} 16 ${d * 4} 11Q${d * 14} 9 ${d * 25} 14`, null, col, 6.500); S(c, 'M-19 9Q-12 16-4 11M19 9Q12 16 4 11', null, '#b9e08a88', 1.200);
+      const V = [[-24, -20], [-16, -31], [16, -33], [26, -21], [24, -7], [-25, -6]]; V.forEach(([x, y], i) => { const q = Math.sin(p + i * 1.400) * 2.500; S(c, `M${x > 0 ? 6 : -6} -13Q${x * .9} ${y * .3 - 6} ${x + q} ${y}`, null, i % 2 ? '#2f6a5a' : '#3f8a6c', 4.500); const h = x > 0 ? 1 : -1; S(c, `M${x + q - 3 * h} ${y - 3}Q${x + q + 5 * h} ${y - 5} ${x + q + 7 * h} ${y}Q${x + q + 4 * h} ${y + 4} ${x + q - 3 * h} ${y + 3}Z`, lin(c, x, y - 4, x, y + 4, '#a9e07a', '#2f6a5a')); disc(c, x + q + 2 * h, y - 1.500, 1.100, '#ffef8a'); if (Math.sin(p * 2 + i) > .3) S(c, `M${x + q + 7 * h} ${y}l${3 * h} -2l${1 * h} 3l${3 * h} -1`, null, '#c9f4ff', 1.200); });
+      S(c, 'M-10 -20Q0 -25 10 -20L8 -2Q0 5-8 -2Z', lin(c, -9, -22, 9, 2, '#8fc79a', '#3f7f6c', '#173f3a')); S(c, 'M-6 -14L-1 -11M6 -14L1 -11M0 -10L0 -2M-4 -5L4 -5', null, '#173f3a', 1.200); S(c, 'M-6 -23Q-7 -36 1 -36Q9 -35 7 -23Q1 -18-6 -23Z', lin(c, -6, -36, 7, -20, '#a9dcae', '#2f6a5a')); S(c, 'M-7 -29Q-10 -40-3 -39Q0 -45 4 -39Q11 -41 8 -29Q4 -34 0 -33Q-4 -34-7 -29Z', '#ff8a3a'); S(c, 'M1 -28L6 -27', null, '#ffef8a', 1.900); glow(c, 4, -27, 6, '#ffef8acc'); S(c, 'M0 -23Q4 -16 7 -23L5 -14L1 -15Z', '#e2672c');
+    },
+    wurm(c, p, m) { // 웨어웜: 늑대 갈기를 두른 땅속 벌레. 입이 몸보다 크다
+      const w = Math.sin(p) * 1.500; S(c, 'M-30 14Q-10 7 24 13Q10 18-10 17Z', '#4b3220'); for (let i = 6; i >= 0; i--) { const x = -21 + i * 4.700, y = 7 - Math.sin(i * .52 + .15) * 17 + (m ? Math.sin(p + i) * 1.500 : 0), r = 7 + i * .75; orb(c, x, y, r, '#e8b48f', i % 2 ? '#a85a4a' : '#8c4640', '#3a1620'); if (i > 1) S(c, `M${x - 4} ${y - r + 1}L${x - 6} ${y - r - 6}L${x} ${y - r}Z`, '#5a4a52'); }
+      S(c, `M-2 ${-20 + w}L-7 -30L1 -25L2 -36L8 -26L15 -35L15 -24L22 -29L20 -17Q10 -8 0 -12Z`, lin(c, 0, -34, 10, -10, '#a493a0', '#4a3c46')); S(c, `M4 ${-20 + w}Q14 ${-27 + w} 30 ${-20 + w}L24 ${-13 + w}L6 ${-11 + w}Z`, lin(c, 5, -26, 28, -12, '#d99a86', '#8c4640', '#4a1f26')); S(c, `M5 ${-9 + w}Q16 ${9 - w} 28 ${2 - w}L23 ${-7}L8 ${-12 + w}Z`, lin(c, 6, -8, 24, 6, '#b5695a', '#4a1f26')); S(c, `M8 ${-12 + w}L26 ${-15 + w}L25 ${-3 - w}L12 ${-3}Z`, '#1d070d'); glow(c, 18, -8, 9, '#c8ff5a88');
+      for (let i = 0; i < 5; i++) { S(c, `M${10 + i * 3.800} ${-14 + w - i * .5}l1.700 6l2 -6.300Z`, '#fff6dc'); S(c, `M${10 + i * 3.400} ${-2 - w * .5 + i * .3}l1.700 -5l1.900 5Z`, '#fff6dc'); } eye(c, 13, -20 + w, 2, '#ffcf4a'); glow(c, 13, -20 + w, 6, '#ffb03acc'); for (const [x, y] of [[-26, 10], [-18, 15], [6, 15], [20, 12]]) disc(c, x, y, 2.300, '#6b4a30');
+    },
+  });
+
   // ── 건물 ──
   const hexes = (c, x, y, n, r, p) => { for (let j = 0; j < n; j++) for (let i = 0; i < n + 1 - (j % 2); i++) { const cx = x + i * r * 1.8 + (j % 2) * r * .9, cy = y + j * r * 1.55, lit = Math.sin(p + i * 2 + j * 3) > .3; c.beginPath(); for (let k = 0; k < 6; k++) c.lineTo(cx + Math.cos(k * TAU / 6 + TAU / 12) * r * .9, cy + Math.sin(k * TAU / 6 + TAU / 12) * r * .9); c.closePath(); c.fillStyle = lit ? '#ffcf5c' : '#5b3212'; c.fill(); c.strokeStyle = '#f0c987'; c.lineWidth = 1.200; c.stroke(); } };
   const spire = (c, x, w, h, p) => { S(c, `M${x - w} 32Q${x - w * .7} ${32 - h * .6} ${x - w * .15} ${32 - h}Q${x + w * .6} ${32 - h * .7} ${x + w} 32Z`, lin(c, x - w, 0, x + w, 10, '#e0a868', '#a5683a', '#4b2817')); for (let i = 1; i < 5; i++) S(c, `M${x - w * (1 - i * .17)} ${32 - h * i * .18}q${w * .8} 5 ${w * (1.7 - i * .3)} 0`, null, '#5e331d88', 1.300); for (const [a, b, r] of [[-.2, .25, .16], [.25, .45, .13], [-.1, .65, .1]]) { disc(c, x + a * w, 32 - h * b, w * r * 1.3, '#2a120b', w * r * 1.7); disc(c, x + a * w, 32 - h * b + 1, w * r * .7, `rgba(190,255,90,${.55 + .35 * Math.sin(p + b * 9)})`, w * r); } };
   const B = {
     brood: {
+      mound(c, p) { S(c, 'M-56 34Q-40 10-22 4Q-6 -20 12 -14Q30 -8 40 10Q54 20 56 34Q0 50-56 34Z', lin(c, -40, -14, 40, 40, '#b98a5c', '#75492b', '#2f1a10')); S(c, 'M-34 24L-18 12L-8 20L4 -6L14 12L28 8L38 26M-8 20L-4 36M14 12L18 34', null, '#1c0c08', 3); S(c, 'M-34 24L-18 12L-8 20L4 -6L14 12L28 8L38 26', null, '#c8ff5a', 1.300); glow(c, 4, 10, 30 + Math.sin(p) * 6, '#c8ff5a88'); const h = Math.sin(p) * 3; S(c, `M-4 6L-8 ${-22 - h}M-8 ${-22 - h}L-15 ${-32 - h}M-8 ${-22 - h}L-8 ${-36 - h}M-8 ${-22 - h}L0 ${-32 - h}`, null, '#8d7a5e', 6); for (const [x, y, r] of [[-40, 30, 6], [30, 30, 7], [-16, 34, 5], [44, 28, 4]]) orb(c, x, y, r, '#c9a27a', '#7a5030', '#35200f'); },
       core(c, p) { S(c, 'M-52 32Q-30 20 0 24Q34 18 52 32Q20 44-52 32Z', '#5a3520'); spire(c, -29, 17, 42, p + 1); spire(c, 30, 16, 36, p + 2); spire(c, 0, 28, 86, p); S(c, 'M-24 36Q-12 18 0 36Z', '#1c0c08'); S(c, 'M-20 35Q-12 25-4 35Z', '#c8ff5a'); glow(c, -12, 31, 14, '#c8ff5a99'); for (const [x, r] of [[14, 6], [24, 5], [33, 4]]) { orb(c, x, 34, r, '#fffbe0', '#e6d79a', '#8f7a3e', r * 1.200); disc(c, x, 35, r * .4, '#9acb3c'); } },
       home(c, p) { S(c, 'M-40 33Q-36 2 0 -4Q36 0 40 33Q0 42-40 33Z', lin(c, -30, 0, 30, 36, '#c48a4f', '#7b4a2a', '#3b2013')); for (const [x, y, r] of [[-17, 20, 11], [16, 21, 11], [0, 10, 13], [0, 28, 9]]) { orb(c, x, y, r, '#fffef0', '#dfe8a0', '#6f8a35', r * 1.250); disc(c, x + 1, y + 1, r * .4 + Math.sin(p + x) * .8, '#d9422f'); } S(c, 'M-40 8Q-22 -22 6 -20Q-6 -10-18 6ZM42 10Q34 -16 8 -22Q14 -8 26 6Z', lin(c, -30, -20, 30, 8, '#c3e86a', '#5f9a35')); S(c, 'M-38 7Q-20 -10 5 -19M41 9Q30 -10 9 -21', null, '#3d6b26', 1.300); },
       forge(c, p) { S(c, 'M-42 30Q-46 -10-14 -30Q22 -40 40 -6Q48 20 34 34Q-4 42-42 30Z', lin(c, -34, -30, 34, 34, '#f0c987', '#b8793b', '#5d3217')); for (let i = 0; i < 4; i++) S(c, `M${-41 + i * 3} ${20 - i * 13}Q0 ${30 - i * 15} ${43 - i * 4} ${16 - i * 12}`, null, '#7d471f77', 2); hexes(c, -22, -12, 4, 7, p); S(c, 'M4 36Q14 14 26 35Z', '#1c0c08'); },
@@ -229,18 +291,19 @@ const Art = (() => {
     rare(c, p) { slab(c, '#6b5140'); S(c, 'M-42 24Q-34 -10 -8 -14Q22 -18 42 22Q0 40-42 24Z', lin(c, -30, -14, 30, 34, '#a98465', '#6b4a38', '#33211b')); S(c, 'M-12 30Q-10 8 2 8Q14 10 14 30Q2 34-12 30Z', '#160d0c'); S(c, 'M-12 30L-9 11L12 11L14 30', null, '#c9a06b', 2.500); S(c, 'M-4 40L0 30M6 40L4 30', null, '#8fa3ad', 1.500); for (const [x, y, h, col] of [[-28, 14, 20, '#ff9bd2'], [-19, 4, 24, '#7fe0d0'], [22, 6, 26, '#b99cff'], [31, 16, 17, '#ffd27a']]) { S(c, `M${x - 5} ${y}L${x - 3} ${y - h * .7}L${x + 1} ${y - h}L${x + 5} ${y - h * .6}L${x + 5} ${y}Z`, lin(c, x - 5, y - h, x + 5, y, '#fff', col, '#3f2f55')); if (Math.sin(p + x) > .3) glow(c, x, y - h * .7, 8, '#ffffffbb'); } },
     husk(c) { slab(c, '#3a332c'); for (const [x, y, r] of [[-20, 22, 9], [4, 14, 12], [22, 26, 8]]) disc(c, x, y, r, '#17110e', r * 1.300); S(c, 'M-30 24L-24 4L-20 12L-15 -2L-10 20M12 28L16 6L21 14L27 2L30 24', null, '#6b5a4a', 2.500); for (const [x, y] of [[-6, 28], [12, 20], [-26, 30]]) orb(c, x, y, 3.500, '#fffbe0', '#cdbf86', '#6f5f32', 4.500); },
   };
-  const DRAW = { brood, on, dawn }, cache = new Map(), FR = 12;
+  const HUGE = /^(fg|op|ut|at|golem|enkidu|troll|typhon|wurm)$/, DRAW = { brood, on, dawn }, cache = new Map(), FR = 12;
   function sprite(c, key, half, k, t, rate, fn) {
     const n = Math.floor(((t * rate) % 1 + 1) % 1 * FR), id = key + '|' + k.toFixed(2) + '|' + n; let im = cache.get(id);
     if (!im) { const px = Math.ceil(half * 2 * k * (window.devicePixelRatio || 1)); im = document.createElement('canvas'); im.width = im.height = px; const x = im.getContext('2d'); x.scale(px / half / 2, px / half / 2); x.translate(half, half); fn(x, n / FR * TAU); cache.set(id, im); }
     c.drawImage(im, -half * k, -half * k, half * 2 * k, half * 2 * k);
   }
   function unit(c, f, type, r, face, t, move, form) {
-    const big = type === 'c' || type === 'grok', name = !form ? type : type === 'c' ? (form === 'A3' ? 'c1' : 'c3') : type + '1';
+    const big = type === 'c' || type === 'grok' || HUGE.test(type), name = !form ? type : type === 'c' ? (form === 'A3' ? 'c1' : 'c3') : type + '1';
     c.save(); if (Math.cos(face) < 0) c.scale(-1, 1);
-    sprite(c, f + name + (move ? 'm' : ''), 32, r / (big ? 13 : 10) * 1.25, t, move ? 1.700 : .6, (x, p) => (DRAW[f][name] || corp[name])(x, p, move ? 1 : 0)); c.restore();
+    sprite(c, f + name + (move ? 'm' : ''), HUGE.test(type) ? 46 : 32, r / (big ? 13 : 10) * 1.25, t, move ? 1.700 : .6, (x, p) => (DRAW[f][name] || corp[name])(x, p, move ? 1 : 0)); c.restore();
   }
   function bld(c, f, type, r, t, prog = 1) {
+    if (!B[f][type]) type = 'mound'; // 캐는 중인 거대 생물
     const k = r / 40; disc(c, 0, 26 * k, 48 * k, '#0006', 17 * k);
     const go = () => sprite(c, f + type, 72, k, t, .4, B[f][type]);
     if (prog >= 1) return go();

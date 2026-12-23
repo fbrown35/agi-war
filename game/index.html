@@ -21,13 +21,13 @@ button:hover{border-color:var(--paper)}button:focus-visible{outline:2px solid va
 #info{width:270px;flex:none;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border-right:1px solid var(--line);overflow:hidden}
 #squad{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#squad button{padding:2px 7px;font-size:12px}
 #info h3{margin:0 0 2px;font-size:17px;line-height:1.2;font-weight:800}#info p{margin:0;opacity:.8}
-#cmds{flex:1;min-width:0;display:grid;grid-template:1fr 1fr/repeat(5,1fr);gap:6px;padding:10px}#cmds.two{grid-template-columns:1fr 1fr}
+#cmds{flex:1;min-width:0;display:grid;grid-template:1fr 1fr/repeat(5,1fr);gap:6px;padding:10px}#cmds.two{grid-template-columns:repeat(3,1fr)}
 #quick{width:148px;flex:none;border-left:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:5px}#quick>button{padding:3px 8px;text-align:left}#quick kbd{font:700 11px ui-monospace,monospace;color:var(--gold)}#quick .off{opacity:.5}#sets{display:flex;flex-wrap:wrap;gap:4px}#sets button{padding:1px 6px}
 #cmds button{min-width:0;overflow:hidden;padding:5px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
 #cmds button b{font-size:13px;line-height:1.2}#cmds small{opacity:.85;line-height:1.25;font-size:11.5px}#face{position:static;width:80px;height:80px;flex:none;background:#24505a;border:1px solid var(--line);border-radius:3px}.story{color:var(--gold)}#cmds .off{opacity:.45}#cmds kbd{font:700 11px ui-monospace,monospace;color:var(--gold);float:right}
 #toast{position:absolute;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);font-weight:700;padding:7px 16px;border-radius:3px;opacity:0;transition:opacity .2s;pointer-events:none}
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#10262cb8;padding:20px}
-#menu h1{font-size:74px;line-height:1;margin:0;font-weight:900;letter-spacing:-.05em}#menu p{margin:0;max-width:62ch;text-align:center;font-size:15px}
+#menu h1{font-size:74px;line-height:1;margin:0;font-weight:900;letter-spacing:-.05em}#menu h1 small{font-size:15px;letter-spacing:0;font-weight:800;background:var(--gold);color:var(--ink);padding:4px 9px;border-radius:3px;vertical-align:middle;margin-left:14px}#menu p{margin:0;max-width:62ch;text-align:center;font-size:15px}
 .cards{display:flex;gap:16px}.card{width:252px;padding:0 18px 16px;text-align:left;background:#16323a;border-width:2px}
 .card[aria-pressed=true]{border-color:var(--c);background:#1d424b}.card canvas{position:static;width:212px;height:112px}
 .card h2{margin:0 0 4px;font-size:22px;color:var(--c)}.card p{text-align:left!important;font-size:13px!important;margin-bottom:6px!important}

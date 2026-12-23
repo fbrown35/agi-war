@@ -14,7 +14,7 @@ cat > "$A/Info.plist" <<P
 <key>CFBundleIdentifier</key><string>local.agiwar</string>
 <key>CFBundleName</key><string>AGI WAR</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSDesktopFolderUsageDescription</key><string>바탕화면의 파일과 폴더 이름을 읽어 미네랄과 가스로 보여줍니다. 파일은 바꾸지 않습니다.</string>

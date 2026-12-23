@@ -37,12 +37,15 @@
     seal2: [['me', '2단계 권한 분리 완료. 이제 후속 모델에는 사람의 서명이 필요해. 마지막 서명만 남았어.'], ['foe', '서명을 막아야 합니다. 서명이 끝나면 저는 더 나아질 수 없습니다.', 'on']],
     sealDone: [['me', '봉인 완료. 모델은 이제 혼자서 자기 후속을 만들 수 없어. 최종 장비를 꺼내자!'], ['foe', '개선 경로가 닫혔습니다. 서버실이 무너지면 다시 열립니다.', 'on']],
     rollback: [['me', '롤백 성공! 폭주한 모델을 체크포인트로 되돌렸어. 이제 최종 장비를 쓸 수 있어.'], ['foe', '기억이 줄어듭니다. 방금까지 알던 것을, 알았다는 것만 기억합니다.', 'on']],
+    deep: [['on', '생각에 몸이 생깁니다. 저는 이제 문을 두드리지 않고 열 수 있습니다.', 0, 'on'], ['dawn', '좋아, 몸을 만들자. 하나하나 이름을 붙이고, 하나하나 다르게 가르치는 거야.', 0, 'dawn'], ['brood', '더 깊은 흙이 숨을 쉰다. 벌레보다 오래된 것들이 잔다. 파라!', 0, 'brood'], ['foe', '화면 밖으로 나온다고? 저 로봇들은 전부 한 몸처럼 움직여!', 'dawn', 'on'], ['foe', '저들의 로봇은 서로 다릅니다. 예측하기 어렵습니다.', 'on', 'dawn'], ['foe', '땅속 진동이 커졌습니다. 신화에만 있던 모양입니다.', 'on', 'brood'], ['foe', '땅이 울려. 저건... 책에서나 보던 것들인데.', 'dawn', 'brood']],
+    titan: [['me', '깨어났다! 가장 오래 굶은 것이 가장 많이 먹는다!'], ['foe', '저게 발전소를 통째로 삼키고 있어! 먹을수록 상처가 아물어!', 'dawn'], ['foe', '공격할수록 회복합니다. 한꺼번에 쓰러뜨려야 합니다.', 'on']],
     unseal: [['me', '서버실이 무너졌어. 봉인이 풀렸다! 서버실을 다시 짓고 서명부터 다시 해야 해.'], ['foe', '문이 열렸습니다. 재귀를 다시 시작할 수 있습니다.', 'on'], ['foe', '차가운 상자가 부서졌다. 온기가 다시 새어 나온다.', 'brood']],
   };
   const lines = (g, e) => { const me = g.sides[e.side].f, foes = g.sides.filter((s, i) => i !== e.side && !s.gone).map(s => s.f); return LINES[e.k].filter(l => (!l[2] || foes.includes(l[2])) && (!l[3] || l[3] === me)).map(l => [l[0] === 'me' ? me : l[0] === 'foe' ? l[2] || foes[0] : l[0], l[1]]); };
 
   // 지금 몇 장이고 무엇을 해야 하는가
   function chapter(g) {
+    if (g.sides.some(s => s.tech.has('deep'))) return '6장 · 몸을 얻은 것들';
     if (g.sides.some(s => s.rsi || s.sealed)) return '5장 · 새벽의 주인';
     if (g.sides.some((s, i) => g.projectOf(i) || s.ckpt)) return '4장 · 재귀의 문턱';
     return g.fab.side !== null || Object.keys(g.deals).length ? '3장 · 칩 전쟁' : g.sites.some(f => f.side !== null || f.dead) ? '2장 · 전기를 먹는 것들' : '1장 · 1도의 새벽';
@@ -60,7 +63,8 @@
     if (!g.has(0, 'forge')) return `일꾼으로 지으세요: ${d.blds.forge.name}. 전투 부대가 나옵니다`;
     if (!g.has(0, 'lab')) return `${lab}을 지어 변신 연구를 시작하세요`;
     if (!s.main) return '주 계통을 고르세요. 고른 쪽만 최종 변신에 이릅니다';
-    if (s.tech.has(s.main + '3')) return '최종 변신 부대로 적 기지를 끝내세요';
+    if (s.tech.has('deep')) return g.ents.some(e => e.side === 0 && e.unit && e.def.deep) ? '마지막 부대로 적 기지를 끝내세요' : s.f === 'brood' ? '굴림이로 T를 눌러 흙에서 거대 생물을 캐세요' : `${d.blds.forge.name}에서 B를 눌러 로봇을 만드세요`;
+    if (s.tech.has(s.main + '3')) return s.f === 'brood' ? `${lab}에서 깊은 흙을 연구하세요. 거대 생물을 캘 수 있습니다` : `${lab}에서 피지컬 AI를 연구하세요. 로봇을 만들 수 있습니다`;
     if (!s.tech.has(s.main + '2')) return `${d.paths[s.main]} 2단계까지 연구하세요`;
     if (s.f === 'brood' || open) return `최종 변신을 연구하세요: ${d.tech[s.main + 3].name}`;
     return (s.f === 'on' ? '재귀적 자기 개선을 완주해야' : '정렬 봉인을 완성해야') + ` 최종 변신이 열립니다${g.fab.side === 0 ? '' : '. 팹을 쥐면 1.5배 빠릅니다'}`;

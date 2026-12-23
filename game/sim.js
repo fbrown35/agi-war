@@ -70,8 +70,8 @@
       units: {
         worker: { name: '인턴', hp: 46, spd: 64, dmg: 4, range: 14, cd: 1.2, cost: [50, 0], pop: 1, time: 10, r: 8 },
         scout: { name: '킥보드 정찰원', hp: 46, spd: 124, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, text: '넓게 보는 정찰병. 점령은 못 함' },
-        a: { name: '방화벽 대원', hp: 122, spd: 60, dmg: 9.5, range: 16, cd: 1, cost: [75, 0], pop: 2, time: 15, r: 10 },
-        b: { name: '디버거', hp: 68, spd: 60, dmg: 9.5, range: 110, cd: 1.4, splash: 16, jam: 1.6, cost: [75, 30], pop: 2, time: 18, r: 9 },
+        a: { name: '방화벽 대원', hp: 126, spd: 60, dmg: 9.5, range: 16, cd: 1, cost: [75, 0], pop: 2, time: 15, r: 10 },
+        b: { name: '디버거', hp: 68, spd: 60, dmg: 9.5, range: 110, cd: 1.4, splash: 21, jam: 1.6, cost: [75, 30], pop: 2, time: 18, r: 9 },
         c: { name: '이동 서버', hp: 310, spd: 40, dmg: 31, range: 125, cd: 2.2, splash: 32, jam: 1.6, cost: [170, 120], pop: 5, time: 33, r: 17, need: 'lab' },
       },
       blds: {
@@ -112,23 +112,54 @@
   for (const f of Object.values(FACTIONS)) Object.assign(f.units, CHIP);
   // 온이 스스로 만든 첫 모델. RSI 1단계 뒤에만 나오고, 봉인되면 폭주하지 못한다
   FACTIONS.on.units.grok = { name: '그록', color: '#ff5fa2', text: '체력이 절반 아래면 폭주해 공격 속도 1.6배', hp: 620, spd: 58, dmg: 40, range: 24, cd: 1.2, splash: 26, rage: 1.6, cost: [200, 130, 6], pop: 8, time: 30, r: 20, need: 'lab' };
+  // 마지막 단계. 최종 변신 뒤 DEEP 연구를 마치면 온과 연구소는 로봇을 만들고, 우글떼는 흙에서 거대 생물을 캔다
+  const DEEP = { cost: [140, 100], time: { brood: 80, on: 34, dawn: 30 }, name: { brood: '깊은 흙', on: '피지컬 AI', dawn: '피지컬 AI' }, text: { brood: '굴림이가 흙에서 거대 생물을 캡니다', on: '군집으로 싸우는 로봇을 만듭니다', dawn: '저마다 기술이 다른 로봇을 만듭니다' } };
+  const SWARM = { near: 130, step: .05, max: 6 }; // 온의 로봇은 곁의 로봇 하나마다 힘이 세지고, 같은 적을 치고, 함께 움직인다
+  const bot = (name, o) => ({ name, deep: true, robot: true, ...o });
+  Object.assign(FACTIONS.on.units, {
+    fg: bot('피규어', { text: '군집. 둘씩 나와 전기 창을 함께 쏨', swarm: true, count: 2, hp: 215, spd: 62, dmg: 23, range: 95, cd: 1.1, cost: [180, 90, 2], pop: 6, time: 28, r: 12 }),
+    op: bot('옵티머스', { text: '군집. 둘씩 나와 맨 앞에서 밀어붙임', swarm: true, count: 2, hp: 335, spd: 62, dmg: 32, range: 20, cd: 1.1, cost: [190, 80, 2], pop: 6, time: 28, r: 13 }),
+    ut: bot('유니트리', { text: '군집. 셋씩 나오는 네발 로봇', swarm: true, count: 3, hp: 150, spd: 62, dmg: 19, range: 18, cd: .8, cost: [170, 60, 1], pop: 6, time: 25, r: 11 }),
+    at: bot('아틀라스', { text: '군집. 둘씩 나와 주변까지 내려침', swarm: true, count: 2, hp: 290, spd: 62, dmg: 42, range: 22, cd: 1.4, splash: 26, cost: [210, 110, 3], pop: 6, time: 30, r: 14 }),
+  });
+  // hunt: 스스로 고르는 사냥감. weak=가장 약한 적, big=가장 큰 적, 없으면 가까운 적
+  Object.assign(FACTIONS.dawn.units, {
+    fg: bot('피규어', { text: '기술: 전기 웨이브. 둘레의 적을 감전시켜 멈춤', skill: 'shock', hp: 370, spd: 62, dmg: 33, range: 110, cd: 1.2, jam: 1.6, cost: [170, 90, 2], pop: 5, time: 26, r: 14 }),
+    op: bot('옵티머스', { text: '기술: 실드. 자신과 둘레 아군의 피해를 줄임', skill: 'shield', hp: 620, spd: 56, dmg: 34, range: 20, cd: 1.1, cost: [180, 80, 2], pop: 5, time: 26, r: 15 }),
+    ut: bot('유니트리', { text: '기술: 섬광 돌진. 약한 적을 스스로 찾아 덮쳐 멈춤', skill: 'flash', hunt: 'weak', hp: 300, spd: 98, dmg: 30, range: 18, cd: .8, cost: [150, 60, 1], pop: 4, time: 22, r: 13 }),
+    at: bot('아틀라스', { text: '기술: 레이저. 한 줄로 선 적을 꿰뚫음. 가장 큰 적을 노림', skill: 'laser', hunt: 'big', hp: 480, spd: 58, dmg: 54, range: 26, cd: 1.3, cost: [200, 110, 3], pop: 5, time: 28, r: 16 }),
+  });
+  // devour: 준 피해 가운데 체력으로 삼키는 몫. eat: 발전소와 광산을 먹는 속도에 더해지는 배수. 이름마다 한 마리뿐이다
+  const titan = (name, o) => ({ name, deep: true, titan: true, pop: 8, ...o });
+  const TITANS = {
+    golem: titan('골렘', { text: '바위 몸이 피해를 줄이고 땅을 내려침', hp: 900, armor: .75, spd: 42, dmg: 44, range: 22, cd: 1.5, splash: 34, devour: .2, eat: 1, cost: [290, 170], time: 48, r: 21 }),
+    enkidu: titan('엔키두', { text: '들짐승의 벗. 곁의 아군 공격 속도 +20%', hp: 610, spd: 74, dmg: 37, range: 20, cd: .9, aura: 120, devour: .3, eat: 1.5, cost: [280, 180], time: 46, r: 17 }),
+    troll: titan('트롤', { text: '상처가 저절로 아묾', hp: 720, spd: 56, dmg: 47, range: 22, cd: 1.2, regen: 12, devour: .25, eat: 1.5, cost: [280, 170], time: 46, r: 19 }),
+    typhon: titan('티폰', { text: '뱀의 머리마다 번개를 뿜어 멀리서 여섯을 침', hp: 640, spd: 48, dmg: 31, range: 135, cd: 1.5, chain: 5, devour: .2, eat: 1.5, cost: [310, 220], time: 52, r: 20 }),
+    wurm: titan('웨어웜', { text: '가장 많이 먹음. 기술: 땅속 습격', skill: 'burrow', hp: 780, spd: 60, dmg: 54, range: 24, cd: 1.4, splash: 24, devour: .5, eat: 3, cost: [310, 200], time: 50, r: 20 }),
+  };
+  Object.assign(FACTIONS.brood.units, TITANS);
+  for (const [k, u] of Object.entries(TITANS)) FACTIONS.brood.blds[k] = { name: u.name + ' 흙무덤', hp: 320, r: 24, cost: u.cost, time: u.time, titan: true };
+  const ROBOTS = ['fg', 'op', 'ut', 'at'];
   const TECH = { 1: { cost: [75, 40], time: 18 }, 2: { cost: [90, 50], time: 20 }, 3: { cost: [140, 90], time: 30 } };
   // 최종 변신을 여는 공개 프로젝트. 적이 연구 건물 곁에 있으면 멈추고, 건물을 잃으면 마지막 단계(1/3)로 돌아간다
   const PROJECT = {
     rsi: { f: 'on', name: '재귀적 자기 개선', note: '모델 한계 해제, 최종 변신 개방', cost: [100, 60], time: 26 },
-    seal: { f: 'dawn', name: '정렬 봉인', note: '모델의 자기 개선 차단, 최종 변신 개방', cost: [110, 70], time: 40 },
+    seal: { f: 'dawn', name: '정렬 봉인', note: '모델의 자기 개선 차단, 최종 변신 개방', cost: [100, 60], time: 26 },
   };
-  const GUARD_R = 150, HEAT = { breed: 1.4, fury: 1.25 }; // RSI의 열기는 우글떼를 더 낳고 더 사납게 한다
+  const GUARD_R = 150, HEAT = { breed: 1.4, fury: 1.25, chill: .85 }; // RSI의 열기는 우글떼를 더 낳고 더 사납게 하고, 봉인으로 식은 서버는 굼뜨게 한다
   const SKILLS = {
     leap: { name: '덮치기', cool: 14, foe: 170 }, lay: { name: '긴급 산란', cool: 26, foe: 260 }, sync: { name: '동기화', cool: 20, foe: 200 },
     mend: { name: '자가 수복', cool: 20 }, hijack: { name: '권한 탈취', cool: 45, foe: 165, ai: 8, hold: 5 }, guard: { name: '방화벽 전개', cool: 18, foe: 170, cut: .6, last: 5 },
+    shock: { name: '전기 웨이브', cool: 16, foe: 110, r: 105, dmg: 45, stun: 1.6 }, shield: { name: '실드', cool: 18, foe: 200, r: 110, last: 5 }, flash: { name: '섬광 돌진', cool: 11, foe: 230, dmg: 35, stun: 2 }, laser: { name: '레이저', cool: 15, foe: 210, len: 250, dmg: 85 },
+    burrow: { name: '땅속 습격', cool: 18, foe: 300, r: 48, dmg: 45, stun: 1.2 },
   };
   const UPGRADE = { cost: [120, 100], time: 35, max: 3, step: .15 };
   const LEARN = { xp: 420, cap: 4, max: 8, step: .04, mate: .03, idle: 4 }, BROOD = { every: 34, max: 9 };
   // 시야 반지름. 사거리가 더 길면 그만큼 더 본다
   const SIGHT = { unit: 150, fly: 40, bld: 190, core: 270, tower: 240, raw: 90, site: 120, every: .2 }, CELL = 24;
   const fights = u => u.unit && u.type !== 'worker' && u.type !== 'scout';
-  const TRIO = { brood: .8, on: 1, dawn: 1.35 }; // 셋이 싸울 때만 곱하는 공격력. 물량이 많은 쪽이 두 싸움을 함께 챙기기 쉽다
+  const TRIO = { brood: .85, on: 1.05, dawn: 1.3 }; // 셋이 싸울 때만 곱하는 공격력. 물량이 많은 쪽이 두 싸움을 함께 챙기기 쉽다
   const JAM = { move: .8, fire: .88 };
   const LEVELS = {
     easy: { name: '산책', workers: 8, wave: 6, delay: 260, tick: 2 },
@@ -220,7 +251,7 @@ if (dist(n, home) >= 92) continue;
     pop(side) {
       let used = 0, cap = 0;
       for (const e of this.ents) if (e.home === side) {
-        if (e.unit) used += e.pop;
+        if (e.unit) used += e.pop; else if (e.def.titan) used += this.sides[side].def.units[e.type].pop;
         else { if (e.done) cap += e.def.pop || 0; for (const q of e.queue) if (this.sides[side].def.units[q]) used += this.sides[side].def.units[q].pop; }
       }
       return { used, cap: Math.min(POP_MAX, cap) };
@@ -260,6 +291,8 @@ if (dist(n, home) >= 92) continue;
       if (def.need && !this.has(side, def.need)) return s.def.blds[def.need].name + ' 필요';
       if (CHIP[type] && this.deals[type] !== undefined && this.deals[type] !== side) return '적과 독점 계약';
       if (CHIP[type] && this.deals[type] === undefined && Object.values(this.deals).filter(d => d === side).length >= FAB.deals) return `계약은 ${FAB.deals}곳까지`;
+      if (def.deep && !s.tech.has('deep')) return DEEP.name[s.f] + ' 연구 필요';
+      if (def.titan && this.ents.some(e => e.home === side && e.type === type)) return '이미 깨어 있음';
       if (type === 'grok') {
         if (!s.rsi && !s.ckpt) return 'RSI 1단계 필요';
         if (this.ents.some(e => e.home === side && (e.type === 'grok' || e.queue && e.queue.includes('grok')))) return '하나만 가능';
@@ -276,7 +309,7 @@ if (dist(n, home) >= 92) continue;
       if (CHIP[type] && this.deals[type] === undefined) { this.deals[type] = b.side; this.tell(type, b.side); }
     }
     // key: 'up'(공격 강화) 또는 'A1'~'B3'
-    spec(key) { return key === 'up' ? UPGRADE : PROJECT[key] || TECH[key[1]]; }
+    spec(key, side) { return key === 'up' ? UPGRADE : key === 'deep' ? { cost: DEEP.cost, time: DEEP.time[this.sides[side].f] } : PROJECT[key] || TECH[key[1]]; }
     // 자원과 무관하게 지금 할 수 없는 이유
     locked(side, key) {
       const s = this.sides[side], lvl = +key[1];
@@ -287,6 +320,7 @@ if (dist(n, home) >= 92) continue;
         return s.main && s.tech.has(s.main + '2') ? null : '주 계통 2단계를 먼저 연구해야 합니다';
       }
       if (key === 'up' ? s.up >= UPGRADE.max : s.tech.has(key)) return '이미 끝낸 연구입니다';
+      if (key === 'deep') return s.main && s.tech.has(s.main + '3') ? null : '최종 변신을 먼저 연구해야 합니다';
       if (lvl > 1 && !s.tech.has(key[0] + (lvl - 1))) return '앞 단계를 먼저 연구해야 합니다';
       if (lvl === 3 && s.main !== key[0]) return `최종 변신은 먼저 고른 ${s.def.paths[s.main]}만 가능합니다`;
       if (lvl === 3 && s.f === 'on' && !s.rsi) return '재귀적 자기 개선을 먼저 완주해야 합니다';
@@ -294,7 +328,7 @@ if (dist(n, home) >= 92) continue;
       return null;
     }
     research(b, key) {
-      const s = this.sides[b.side], lvl = +key[1], cost = this.spec(key).cost;
+      const s = this.sides[b.side], lvl = +key[1], cost = this.spec(key, b.side).cost;
       if (!b.done) return '아직 짓는 중입니다';
       const why = this.locked(b.side, key); if (why) return why;
       if (this.ents.some(l => l.side === b.side && l.type === 'lab' && l.queue.length)) return '이미 연구 중입니다';
@@ -322,6 +356,7 @@ if (dist(n, home) >= 92) continue;
     // 변신: 이미 있는 부대도, 앞으로 나올 부대도 새 몸이 된다
     learn(side, key) {
       const s = this.sides[side], t = s.def.tech[key]; s.tech.add(key);
+      if (key === 'deep') return this.tell('deep', side);
       if (!t.form) return;
       const def = s.def.units[t.type] = { ...s.def.units[t.type], ...t.form, form: key };
       for (const u of this.ents) if (u.unit && u.home === side && u.type === t.type) {
@@ -329,7 +364,9 @@ if (dist(n, home) >= 92) continue;
       }
     }
     skillOf(u) {
-      if (!u.unit || u.side !== u.home || !u.def.form) return null;
+      if (!u.unit || u.side !== u.home) return null;
+      if (u.def.skill) return u.def.skill;
+      if (!u.def.form) return null;
       const s = this.sides[u.side], k = u.def.form[0] + '2';
       return u.def.form[1] === '1' && s.tech.has(k) ? s.def.tech[k].skill : null;
     }
@@ -340,7 +377,18 @@ if (dist(n, home) >= 92) continue;
         ready = true;
         const foe = SKILLS[k].foe && this.nearestFoe(u, SKILLS[k].foe);
         if (SKILLS[k].foe && !foe) continue;
-        if (k === 'mend') { if (u.hp > u.max * .8) continue; u.hp = Math.min(u.max, u.hp + u.max * .45); }
+        const K = SKILLS[k], foes = (p, r) => this.ents.filter(n => n.side !== u.side && n.hp > 0 && dist(n, p) < r + n.r), daze = n => { if (n.unit) n.stun = this.time + K.stun; };
+        const jump = t => { const a = Math.atan2(u.y - t.y, u.x - t.x), d = t.r + u.r + 2; this.ev.push({ t: 'dash', x: u.x, y: u.y, tx: t.x, ty: t.y }); u.x = Math.max(8, Math.min(this.w - 8, t.x + Math.cos(a) * d)); u.y = Math.max(8, Math.min(this.h - 8, t.y + Math.sin(a) * d)); };
+        if (k === 'shock') for (const n of foes(u, K.r)) { this.hurt(u, n, K.dmg); daze(n); }
+        else if (k === 'shield') { for (const a of this.ents) if (a.unit && a.side === u.side && dist(a, u) < K.r) a.guard = this.time + K.last; }
+        else if (k === 'flash') { const t = this.prey(u, K.foe); jump(t); this.hurt(u, t, K.dmg); daze(t); u.foe = t.id; }
+        else if (k === 'burrow') { jump(foe); for (const n of foes(u, K.r)) { this.hurt(u, n, K.dmg); daze(n); } }
+        else if (k === 'laser') { // 몸에서 곧게 뻗은 선에 닿은 적 모두
+          const a = Math.atan2(foe.y - u.y, foe.x - u.x), cx = Math.cos(a), cy = Math.sin(a); u.face = a;
+          for (const n of foes(u, K.len)) { const x = n.x - u.x, y = n.y - u.y; if (x * cx + y * cy > 0 && Math.abs(x * cy - y * cx) < n.r + 7) this.hurt(u, n, K.dmg); }
+          this.ev.push({ t: 'laser', x: u.x, y: u.y, tx: u.x + cx * K.len, ty: u.y + cy * K.len });
+        }
+        else if (k === 'mend') { if (u.hp > u.max * .8) continue; u.hp = Math.min(u.max, u.hp + u.max * .45); }
         else if (k === 'guard') u.guard = this.time + SKILLS.guard.last;
         else if (k === 'sync') { for (const a of this.ents) if (a.unit && a.side === u.side && dist(a, u) < 130) a.fast = this.time + 5; }
         else if (k === 'lay') for (const d of [-9, 9]) { const m = this.spawnUnit(u.side, 'mite', u.x + d, u.y + 6); m.end = this.time + 20; m.order = { t: 'amove', x: foe.x, y: foe.y }; }
@@ -354,7 +402,7 @@ if (dist(n, home) >= 92) continue;
           v.side = u.side; v.revert = this.time + (v.f === 'on' ? SKILLS.hijack.ai : SKILLS.hijack.hold); v.order = { t: 'idle' }; v.foe = null;
           this.ev.push({ t: 'shot', f: 'dawn', beam: true, x: u.x, y: u.y, tx: v.x, ty: v.y });
         }
-        u.sk = this.time + SKILLS[k].cool; any = true; this.ev.push({ t: 'cast', k, x: u.x, y: u.y, side: u.side });
+        u.sk = this.time + SKILLS[k].cool; any = true; this.ev.push({ t: 'cast', k, x: u.x, y: u.y, r: K.r, side: u.side });
       }
       if (!any) return ready ? '쓸 대상이 없습니다' : '아직 준비되지 않았습니다';
     }
@@ -365,12 +413,14 @@ if (dist(n, home) >= 92) continue;
         && !this.nodes.some(n => dist(n, { x, y }) < n.r + r + 8);
     }
     build(u, type, x, y) {
-      const def = this.sides[u.side].def.blds[type];
+      const def = this.sides[u.side].def.blds[type], why = def.titan && this.digs(u.side, type); if (why) return why;
       if (def.need && !this.has(u.side, def.need)) return this.sides[u.side].def.blds[def.need].name + '이(가) 필요합니다';
       if (!this.canPay(u.side, def.cost)) return '자원이 부족합니다';
       if (!this.canPlace(u.side, type, x, y)) return '그곳에는 지을 수 없습니다';
       u.order = { t: 'build', type, x, y };
     }
+    // 지금 이 거대 생물을 캘 수 없는 이유
+    digs(side, type) { const p = this.pop(side); return this.barred(side, type) || (p.used + this.sides[side].def.units[type].pop > p.cap ? '인구가 가득 찼습니다' : null); }
     send(units, t, x, y) {
       const cols = Math.ceil(Math.sqrt(units.length)), gap = 25;
       units.forEach((u, i) => {
@@ -410,11 +460,11 @@ if (dist(n, home) >= 92) continue;
       for (const e of this.flip ? [...this.ents] : [...this.ents].reverse()) if (e.hp > 0) e.unit ? this.stepUnit(e) : this.stepBld(e);
       this.separate(); this.stepSites();
       if (this.fog && (this.fog.wait -= DT) <= 0) { this.fog.wait = SIGHT.every; this.look(); }
-      for (const e of this.ents) if (e.hp <= 0) { this.byId.delete(e.id); this.ev.push({ t: 'die', f: e.f, x: e.x, y: e.y, r: e.r, side: e.side, bld: e.bld, u: e.type }); }
+      for (const e of this.ents) if (e.hp <= 0) { this.byId.delete(e.id); if (!e.hatched) this.ev.push({ t: 'die', f: e.f, x: e.x, y: e.y, r: e.r, side: e.side, bld: e.bld, u: e.type }); }
       this.ents = this.ents.filter(e => e.hp > 0);
       this.nodes = this.nodes.filter(n => n.amt > 0 || (this.byId.delete(n.id), this.ev.push({ t: 'dry', x: n.x, y: n.y }), false));
       for (const [i, s] of this.sides.entries()) { if (s.sealed && !this.has(i, 'lab')) { s.sealed = false; if (s.plan) s.plan.unshift('seal'); this.tell('unseal', i); } }
-      const alive = [...this.sides.keys()].filter(s => this.ents.some(e => e.side === s && e.bld));
+      const alive = [...this.sides.keys()].filter(s => this.ents.some(e => e.side === s && e.bld && !e.def.titan));
       // 플레이어가 무너지면 남은 둘 가운데 큰 쪽이 이긴다
       if (alive.length < 2 || (!alive.includes(0) && !this.auto[0])) this.winner = alive.sort((a, b) => this.own(b).length - this.own(a).length)[0] ?? 1;
       else for (const [i, s] of this.sides.entries()) if (!s.gone && !alive.includes(i)) { // 셋이 싸우다 하나가 사라지면 땅과 계약이 풀린다
@@ -439,7 +489,7 @@ if (dist(n, home) >= 92) continue;
         this.stepSite(f);
         const s = this.sides[f.side], d = SITES[f.kind]; if (!s || f.kind === 'fab') continue;
         if (s.f === 'brood') { // 먹어치우기: 줄어드는 만큼 새끼가 나온다
-          const was = Math.ceil(f.amt * d.eat.n); f.amt -= DT / GRID.meal;
+          const was = Math.ceil(f.amt * d.eat.n); f.amt -= DT / GRID.meal * this.ents.reduce((n, e) => n + (e.def.eat && e.unit && e.side === f.side && dist(e, f) < d.zone ? e.def.eat : 0), 1);
           if (Math.ceil(f.amt * d.eat.n) < was && this.ents.filter(e => e.type === 'mite' && e.home === f.side).length < GRID.mites) this.spawnUnit(f.side, 'mite', f.x + (this.rand() - .5) * 30, f.y + f.r + 6);
           if (f.amt <= 0) { s.eaten++; for (const k of ['mineral', 'gas', 'chip']) s[k] += d.eat[k] || 0; this.ev.push({ t: 'done', side: f.side, name: d.name + ' 포식', x: f.x, y: f.y }); this.once(f.kind === 'nuke' ? 'eatNuke' : 'eaten', f.side); }
         } else if (d.lasts) f.amt -= DT / d.lasts;
@@ -476,13 +526,20 @@ if (dist(n, home) >= 92) continue;
       }
       return best;
     }
+    // 연구소의 로봇은 저마다 다른 사냥감을 고른다
+    prey(e, range) {
+      const near = this.nearestFoe(e, range), h = e.def.hunt; if (!h || !near) return near;
+      return this.ents.filter(o => o.unit && o.side !== e.side && o.hp > 0 && dist(o, e) - o.r < range).sort((a, b) => h === 'weak' ? a.hp - b.hp : b.max - a.max)[0] || near;
+    }
     hurt(src, o, dmg) {
       if (o.hp <= 0) return;
       if (o.guard > this.time) dmg *= SKILLS.guard.cut;
+      if (o.def.armor) dmg *= o.def.armor;
       if (src.def.jam && o.unit) o.jam = this.time + src.def.jam;
       const s = this.sides[src.side];
       if (s.f === 'on') { s.xp += dmg; this.improve(src.side); }
       const calm = o.hp > o.max / 2; o.hp -= dmg; o.hitAt = this.time;
+      if (src.def.devour && src.hp > 0) src.hp = Math.min(src.max, src.hp + dmg * src.def.devour + (o.hp <= 0 ? o.max * .1 : 0)); // 쓰러뜨리면 통째로 삼킨다
       if (calm && this.raging(o)) this.tell('rage', o.side);
       if (fights(o) && o.order.t === 'idle' && src.hp > 0) o.order = { t: 'amove', x: src.x, y: src.y };
       this.ev.push({ t: 'hurt', side: o.side, x: o.x, y: o.y });
@@ -498,7 +555,7 @@ if (dist(n, home) >= 92) continue;
     // 공격 속도 배율
     rate(e) {
       const jam = e.jam > this.time;
-      return (jam ? JAM.fire : 1) * (e.fast > this.time ? 1.45 : 1) * (e.hbm > this.time ? 1.2 : 1) * (this.raging(e) ? e.def.rage : 1) * (e.f === 'brood' && !CHIP[e.type] && this.foes(e.home).some(o => o.rsi) ? HEAT.fury : 1) * (e.f === 'on' && !CHIP[e.type] ? 1 + Math.min(8, e.mates || 0) * LEARN.mate * (jam ? .4 : 1) : 1);
+      return (jam ? JAM.fire : 1) * (e.fast > this.time ? 1.45 : 1) * (e.hbm > this.time ? 1.2 : 1) * (this.raging(e) ? e.def.rage : 1) * (e.f === 'brood' && !CHIP[e.type] && this.foes(e.home).some(o => o.rsi) ? HEAT.fury : e.f === 'brood' && !CHIP[e.type] && this.foes(e.home).some(o => o.sealed) ? HEAT.chill : 1) * (e.f === 'on' && !CHIP[e.type] ? 1 + Math.min(8, e.mates || 0) * LEARN.mate * (jam ? .4 : 1) : 1);
     }
     // 사거리 안이면 공격하고 true
     fight(e, o) {
@@ -507,8 +564,8 @@ if (dist(n, home) >= 92) continue;
       e.face = Math.atan2(o.y - e.y, o.x - e.x);
       if (e.cd > 0) return true;
       e.cd = d.cd / this.rate(e); e.shotAt = this.time;
-      const dmg = d.dmg * (1 + this.sides[e.side].up * UPGRADE.step + (e.f === 'on' && !CHIP[e.type] ? this.sides[e.home].ver * LEARN.step : 0)) * (this.sides.length > 2 ? TRIO[e.f] : 1);
-      this.ev.push({ t: 'shot', f: e.f, form: d.form, u: e.type, melee: d.range < 40, big: d.pop >= 5, x: e.x, y: e.y, tx: o.x, ty: o.y });
+      const dmg = d.dmg * (1 + this.sides[e.side].up * UPGRADE.step + (e.f === 'on' && !CHIP[e.type] ? this.sides[e.home].ver * LEARN.step : 0)) * (this.sides.length > 2 ? TRIO[e.f] : 1) * (d.swarm ? 1 + Math.min(SWARM.max, e.kin || 0) * SWARM.step : 1);
+      this.ev.push({ t: 'shot', f: e.f, form: d.form, u: e.type, melee: d.range < 40, big: d.pop >= 5 && !(d.count > 2), x: e.x, y: e.y, tx: o.x, ty: o.y });
       this.hurt(e, o, dmg);
       if (d.splash) for (const n of this.ents) if (n !== o && n.side === o.side && dist(n, o) < d.splash + n.r) this.hurt(e, n, dmg * .5);
       if (d.chain) {
@@ -527,6 +584,7 @@ if (dist(n, home) >= 92) continue;
       if (u.end < this.time) { u.hp = 0; return; }
       if (u.def.regen) u.hp = Math.min(u.max, u.hp + u.def.regen * DT);
       if (u.revert < this.time) { u.side = u.home; u.revert = undefined; u.order = { t: 'idle' }; u.foe = null; }
+      if (u.stun > this.time) return;
       if (o.t === 'move') { if (this.go(u, o.x, o.y)) u.order = { t: 'idle' }; return; }
       if (o.t === 'atk') {
         const t = this.byId.get(o.id);
@@ -535,7 +593,7 @@ if (dist(n, home) >= 92) continue;
       }
       if (o.t === 'explore') { if (o.x === undefined || this.go(u, o.x, o.y, 20)) Object.assign(o, this.unseen(u)); return; }
       if (o.t === 'amove' || (o.t === 'idle' && fights(u))) {
-        if ((u.scan -= DT) <= 0) { u.scan = .3; if (u.def.aura) for (const a of this.ents) if (a.unit && a.side === u.side && dist(a, u) < u.def.aura) a.hbm = this.time + .6; const f = this.nearestFoe(u, Math.max(150, u.def.range + 30)); u.foe = f && f.id; if (u.f === 'on') u.mates = this.ents.filter(a => a !== u && a.unit && a.side === u.side && a.type !== 'worker' && dist(a, u) < 85).length; }
+        if ((u.scan -= DT) <= 0) { u.scan = .3; if (u.def.aura) for (const a of this.ents) if (a.unit && a.side === u.side && dist(a, u) < u.def.aura) a.hbm = this.time + .6; const f = this.prey(u, Math.max(150, u.def.range + 30)); u.foe = f && f.id; if (u.def.swarm) this.flock(u); if (u.f === 'on') u.mates = this.ents.filter(a => a !== u && a.unit && a.side === u.side && a.type !== 'worker' && dist(a, u) < 85).length; }
         const f = this.byId.get(u.foe);
         if (f && f.hp > 0) { if (!this.fight(u, f)) this.go(u, f.x, f.y); }
         else if (o.t === 'amove' && this.go(u, o.x, o.y)) u.order = { t: 'idle' };
@@ -545,7 +603,7 @@ if (dist(n, home) >= 92) continue;
       if (o.t === 'build') {
         if (!this.go(u, o.x, o.y, this.sides[u.side].def.blds[o.type].r + 14)) return;
         const def = this.sides[u.side].def.blds[o.type];
-        if (this.canPay(u.side, def.cost) && this.canPlace(u.side, o.type, o.x, o.y)) {
+        if (this.canPay(u.side, def.cost) && this.canPlace(u.side, o.type, o.x, o.y) && !(def.titan && this.digs(u.side, o.type))) {
           this.pay(u.side, def.cost);
           u.order = { t: 'raise', id: this.spawnBld(u.side, o.type, o.x, o.y).id };
           this.ev.push({ t: 'place', side: u.side, x: o.x, y: o.y });
@@ -560,8 +618,18 @@ if (dist(n, home) >= 92) continue;
         const k = 1 / Math.sqrt(this.ents.filter(e => e.unit && e.order.t === 'raise' && e.order.id === b.id).length);
         const p = DT / b.def.time * k;
         b.prog += p; b.hp = Math.min(b.max, b.hp + b.max * .9 * p);
-        if (b.prog >= 1) { b.done = true; b.prog = 1; this.ev.push({ t: 'done', side: u.side, name: b.def.name, x: b.x, y: b.y }); }
+        if (b.prog >= 1 && b.def.titan) { // 흙무덤이 갈라지고 깨어난다
+          b.hp = 0; b.hatched = true; const t = this.spawnUnit(u.side, b.type, b.x, b.y);
+          this.ev.push({ t: 'morph', x: b.x, y: b.y, r: t.r * 1.6, side: u.side }, { t: 'done', side: u.side, name: t.def.name + ' 발굴', x: b.x, y: b.y }); this.once('titan', u.side);
+        } else if (b.prog >= 1) { b.done = true; b.prog = 1; this.ev.push({ t: 'done', side: u.side, name: b.def.name, x: b.x, y: b.y }); }
       }
+    }
+    // 군집: 곁의 로봇이 치는 적을 함께 치고, 하나가 떠나면 쉬던 로봇도 대형 그대로 따라간다
+    flock(u) {
+      const kin = this.ents.filter(a => a !== u && a.def.swarm && a.side === u.side && dist(a, u) < SWARM.near); u.kin = kin.length;
+      const t = kin.map(a => this.byId.get(a.foe)).find(t => t && t.hp > 0 && t.side !== u.side && dist(t, u) < 240), lead = kin.find(a => a.order.t === 'amove' && dist(a, a.order) > 90);
+      if (t && t.unit) u.foe = t.id;
+      if (!u.foe && u.order.t === 'idle' && lead) u.order = { t: 'amove', x: Math.max(8, Math.min(this.w - 8, lead.order.x + u.x - lead.x)), y: Math.max(8, Math.min(this.h - 8, lead.order.y + u.y - lead.y)) };
     }
     stepGather(u, o) {
       if (u.carry) {
@@ -587,13 +655,13 @@ if (dist(n, home) >= 92) continue;
       if (!b.done) return;
       b.cd -= DT;
       if (b.def.dmg) { const f = this.nearestFoe(b, b.def.range); if (f) this.fight(b, f); }
-      if (b.f === 'brood' && b.type === 'home' && (b.egg = (b.egg || 0) + DT * (this.foes(b.side).some(o => o.rsi) ? HEAT.breed : 1)) > BROOD.every) {
+      if (b.f === 'brood' && b.type === 'home' && (b.egg = (b.egg || 0) + DT * (this.foes(b.side).some(o => o.rsi) ? HEAT.breed : this.foes(b.side).some(o => o.sealed) ? HEAT.chill : 1)) > BROOD.every) {
         b.egg = 0;
         if (this.ents.filter(e => e.type === 'mite' && e.home === b.side).length < Math.min(BROOD.max, this.own(b.side, 'home').length * 3)) this.spawnUnit(b.side, 'mite', b.x + 10, b.y + b.r + 8);
       }
       const q = b.queue[0];
       if (!q) return;
-      const s = this.sides[b.side], unit = s.def.units[q], def = unit || this.spec(q);
+      const s = this.sides[b.side], unit = s.def.units[q], def = unit || this.spec(q, b.side);
       if (PROJECT[q] && (b.stalled = this.blocked(b))) return;
       if ((b.qt += DT * this.grid(b.side) * (PROJECT[q] ? this.fab.side === b.side ? FAB.boost : 1 : !unit && s.f === 'on' ? 1.35 : 1)) < def.time) { // 빠른 연산
         const third = Math.floor(b.qt / def.time * 3) / 3;
@@ -603,7 +671,7 @@ if (dist(n, home) >= 92) continue;
       b.qt = 0; b.queue.shift();
       if (q === 'up') { s.up++; this.ev.push({ t: 'done', side: b.side, name: `${s.def.up} ${s.up}단계`, x: b.x, y: b.y }); return; }
       if (PROJECT[q]) return this.finish(b.side, q);
-      if (!unit) { this.learn(b.side, q); this.ev.push({ t: 'done', side: b.side, name: s.def.tech[q].name, x: b.x, y: b.y }); return; }
+      if (!unit) { this.learn(b.side, q); this.ev.push({ t: 'done', side: b.side, name: q === 'deep' ? DEEP.name[s.f] : s.def.tech[q].name, x: b.x, y: b.y }); return; }
       for (let i = 0; i < (def.count || 1); i++) {
         const a = b.rally ? Math.atan2(b.rally.y - b.y, b.rally.x - b.x) + i * .3 : Math.atan2(this.h / 2 - b.y, this.w / 2 - b.x) + (this.rand() - .5);
         const u = this.spawnUnit(b.side, q, b.x + Math.cos(a) * (b.r + 14), b.y + Math.sin(a) * (b.r + 14));
@@ -643,7 +711,8 @@ if (dist(n, home) >= 92) continue;
       for (const w of workers) if (w.order.t === 'idle') this.gatherNear(w, 'mineral');
       for (const b of mine) if (b.bld && !b.done && !workers.some(w => w.order.t === 'raise' && w.order.id === b.id)) { const w = workers.find(w => w.order.t === 'gather'); if (w) w.order = { t: 'raise', id: b.id }; }
       const lab = mine.find(e => e.type === 'lab' && e.done), onGas = workers.filter(w => w.order.kind === 'gas').length;
-      if (forges.length && onGas < (lab ? 5 : 3) && workers.length > 6) { const w = workers.find(w => w.order.kind === 'mineral' && !w.carry); if (w) this.gatherNear(w, 'gas', base); }
+      if (s.gas > 400 && onGas > 2) { const w = workers.find(w => w.order.kind === 'gas' && !w.carry); if (w) this.gatherNear(w, 'mineral', base); } // 가스가 남아돌면 미네랄로 돌린다
+      else if (s.gas < 300 && forges.length && onGas < (lab ? 5 : 3) && workers.length > 6) { const w = workers.find(w => w.order.kind === 'mineral' && !w.carry); if (w) this.gatherNear(w, 'gas', base); }
       const place = type => {
         const w = workers.find(w => w.order.t === 'gather' && !w.carry); if (!w || !base) return;
         for (let i = 0; i < 50; i++) { const a = this.rand() * 7, d = 80 + this.rand() * (90 + i * 4); if (!this.build(w, type, base.x + Math.cos(a) * d, base.y + Math.sin(a) * d)) return; }
@@ -653,17 +722,22 @@ if (dist(n, home) >= 92) continue;
         : forges.length && count('tower') < 2 && army.length > 5 ? 'tower' : count('forge') < 4 && s.mineral > 500 ? 'forge' : null;
       if (want && count(want) < (want === 'home' ? 99 : 5)) place(want);
       if (core && core.done && !core.queue.length && workers.length < L.workers) this.train(core, 'worker');
-      const saving = want && want !== 'tower' && !this.canPay(side, s.def.blds[want].cost) && army.length > 3;
+      const dig = s.f === 'brood' && Object.keys(TITANS).filter(t => !this.digs(side, t)).sort(() => this.rand() - .5)[0]; // 다음에 캘 거대 생물
+      if (dig && !workers.some(w => w.order.t === 'build') && this.canPay(side, s.def.units[dig].cost)) place(dig);
+      const bots = ROBOTS.filter(t => s.def.units[t] && !this.barred(side, t) && s.chip >= s.def.units[t].cost[2] && pop.cap - pop.used >= s.def.units[t].pop);
+      if (!bots.includes(s.wish)) s.wish = bots[Math.floor(this.rand() * bots.length)]; // 싼 로봇만 나오지 않게 다음 것을 정해 두고 모은다
+      const next = lab && !lab.queue.length && s.plan && s.plan.find(k => !this.locked(side, k)); // 부대가 모였으면 다음 연구 값을 남겨 둔다
+      const saving = army.length > 4 && next && !this.canPay(side, this.spec(next, side).cost) || army.length > 3 && (dig || s.wish && !this.canPay(side, s.def.units[s.wish].cost)) || want && want !== 'tower' && !this.canPay(side, s.def.blds[want].cost) && army.length > 3;
       if (!saving) for (const f of forges) if (f.queue.length < 2) {
         const can = t => s.def.units[t] && !this.barred(side, t) && this.canPay(side, s.def.units[t].cost);
         const save = s.f === 'on' && !this.barred(side, 'grok'); // 그록을 부를 칩은 남겨 둔다
-        const pick = [['grok'], save ? [] : Object.keys(CHIP), save && s.chip >= s.def.units.grok.cost[2] ? [] : ['c', 'b', 'a']].map(l => l.filter(can)).find(l => l.length) || [];
-        if (pick.length) this.train(f, pick[Math.floor(this.rand() * pick.length)]);
+        const pick = [['grok'], s.wish ? [s.wish] : [], save || s.tech.has('deep') && s.f !== 'brood' ? [] : Object.keys(CHIP), save && s.chip >= s.def.units.grok.cost[2] ? [] : ['c', 'b', 'a']].map(l => l.filter(can)).find(l => l.length) || [];
+        if (pick.length) { const t = pick[Math.floor(this.rand() * pick.length)]; this.train(f, t); if (t === s.wish) s.wish = null; }
       }
       if (lab && army.length > 2 && !lab.queue.length) {
         if (!s.plan) {
           const [m, n] = this.rand() < .5 ? 'AB' : 'BA', gate = Object.keys(PROJECT).filter(k => PROJECT[k].f === s.f);
-          s.plan = [m + 1, m + 2, ...gate, m + 3, 'up', n + 1, 'up', n + 2, 'up'];
+          s.plan = [m + 1, m + 2, ...gate, m + 3, 'deep', 'up', n + 1, 'up', n + 2, 'up'];
         }
         const k = s.plan.find(k => !this.locked(side, k));
         if (k && !this.research(lab, k)) s.plan.splice(s.plan.indexOf(k), 1);
@@ -686,6 +760,6 @@ if (dist(n, home) >= 92) continue;
       }
     }
   }
-  const api = { SIGHT, CELL, fights, TRIO, JAM, BROOD, Game, FACTIONS, UPGRADE, TECH, SKILLS, LEARN, PROJECT, GUARD_R, CHIP, FAB, SITES, GRID, HEAT, LEVELS, DT, dist };
+  const api = { DEEP, SWARM, TITANS, ROBOTS, SIGHT, CELL, fights, TRIO, JAM, BROOD, Game, FACTIONS, UPGRADE, TECH, SKILLS, LEARN, PROJECT, GUARD_R, CHIP, FAB, SITES, GRID, HEAT, LEVELS, DT, dist };
   if (typeof module !== 'undefined') module.exports = api; else root.Sim = api;
 })(typeof window !== 'undefined' ? window : globalThis);

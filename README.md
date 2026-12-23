@@ -7,6 +7,8 @@
 - [애플 실리콘용 내려받기](https://github.com/fbrown35/agi-war/releases/latest/download/AGI-WAR-apple-silicon.dmg)
 - [인텔용 내려받기](https://github.com/fbrown35/agi-war/releases/latest/download/AGI-WAR-intel.dmg)
 
+지금 버전은 1.1 베타입니다. 아직 시험 중이라 밸런스와 기능이 바뀔 수 있습니다.
+
 macOS 14 이상. Apple 공증을 받지 않은 앱이라 처음 열 때 시스템 설정의 "개인정보 보호 및 보안"에서 "그래도 열기"를 눌러야 합니다.
 게임은 바탕화면 아이콘의 이름, 종류, 크기, 위치만 읽고, 파일을 바꾸거나 인터넷으로 보내지 않습니다.
 
