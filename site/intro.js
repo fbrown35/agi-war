@@ -12,7 +12,7 @@ const Film = (() => {
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); }, span = (t, a, b) => ease((t - a) / (b - a)), rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   let c, ground;
   const at = (x, y, fn, s = 1) => { c.save(); c.translate(x, y); if (s !== 1) c.scale(s, s); fn(); c.restore(); };
-  const unit = (f, u, x, y, r, t, { form, left, move = 0, s = 1, lift = 0 } = {}) => at(x, y, () => { Art.disc(c, 0, r * .85, r * .9, '#0005', r * .28); c.translate(0, -lift); Art.unit(c, f, u, r, left ? Math.PI : 0, t, move, form); }, s);
+  const unit = (f, u, x, y, r, t, { form, left, move = 0, s = 1, lift = 0 } = {}) => at(x, y, () => { c.translate(0, -lift); Art.unit(c, f, u, r, left ? Math.PI : 0, t, move, form); }, s);
   const sky = (...k) => { const g = c.createLinearGradient(0, -450, 0, 450); k.forEach((v, i) => g.addColorStop(i / (k.length - 1), v)); c.fillStyle = g; c.fillRect(-1000, -560, 2000, 1120); };
   const wave = (x, n) => Math.sin(x * .0043 + n * 2.1) * .6 + Math.sin(x * .0101 + n * 4.7) * .3 + Math.sin(x * .021 + n) * .1;
   const hill = (y, amp, n, col, dx = 0) => { c.beginPath(); c.moveTo(-1000, 600); for (let x = -1000; x <= 1000; x += 20) c.lineTo(x, y + wave(x + dx, n) * amp); c.lineTo(1000, 600); c.closePath(); c.fillStyle = col; c.fill(); };
@@ -49,7 +49,7 @@ const Film = (() => {
       Art.bld(c, 'on', 'core', 110, s); c.scale(2.75, 2.75); c.beginPath(); c.roundRect(-20, -45, 40, 33, 2); c.fillStyle = '#150b26'; c.fill();
       if (open) { const h = 9 * open * (Math.sin(s * 1.7) > -.97 ? 1 : .15); Art.glow(c, 0, -29, 34, '#ff2f6d88'); for (const d of [-1, 1]) Art.poly(c, [[d * 3.5, -30 + h * .25], [d * 14, -30 - h * .55], [d * 14.5, -30 + h * .45], [d * 6, -30 + h * .7]], '#ff5f8f'); c.fillStyle = '#ff5f8f'; for (let i = 0; i < 9; i++) c.fillRect(-10 + i * 2.4, -18 - Math.abs(Math.sin(s * 11 + i * 2)) * 2.4, 1.2, 1 + Math.abs(Math.sin(s * 11 + i * 2)) * 4.8); Art.glow(c, 0, 13, 26, '#ff3f7dcc'); } }, 2.5);
     hill(180, 40, 2, '#2f1a4a', s * 16);
-    for (let i = 0; i < 7; i++) { const q = span(s, 3 + i * .35, 4.6 + i * .35); if (q) at((i % 2 ? 1 : -1) * (250 + (i / 2 | 0) * 95), 240 - q * 380 + Math.sin(s * 2 + i) * 12, () => { c.globalAlpha = q; Art.unit(c, 'on', 'scout', 24, i % 2 ? Math.PI : 0, s + i, 0); c.globalAlpha = 1; }, 1.2); }
+    for (let i = 0; i < 7; i++) { const q = span(s, 3 + i * .35, 4.6 + i * .35); if (q) at((i % 2 ? 1 : -1) * (250 + (i / 2 | 0) * 95), 240 - q * 380 + Math.sin(s * 2 + i) * 12, () => { c.globalAlpha = q; Art.unit(c, 'on', 'scout', 24, i % 2 ? Math.PI : 0, s + i, 0, null, true); c.globalAlpha = 1; }, 1.2); }
     hill(235, 26, 3, '#190f30', s * 24);
     [['b', -70], ['worker', 25], ['a', 110], ['worker', 190], ['b', 265]].forEach(([u, x], i) => unit('dawn', u, x - 40 - scare * (170 + i * 16) + (scare ? 0 : Math.sin(s * 9 + i) * 2), 262 + (i % 2) * 28, 30, s + i, { left: scare > .1, move: scare > .02 && scare < 1, s: 1.3 }));
   }
@@ -129,7 +129,7 @@ const Film = (() => {
   function unmute(yes) { sound = yes; if (yes && typeof Sound !== 'undefined') Sound.init(); label(); score(); }
   function frame(now) {
     if (!on) return;
-    const gap = (now - prev) / 1000; t += gap < 1.5 ? gap : 0; prev = now; if (t >= END) return close();
+    const gap = (now - prev) / 1000; t += gap > 0 && gap < 1.5 ? gap : 0; prev = now; if (t >= END) return close();
     const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth * d | 0, h = cv.clientHeight * d | 0; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     draw(cv, t, sfx); score(); bar.style.transform = `scaleX(${t / END})`;
     const line = SAY.find(([a, b]) => t >= a && t < b)?.[2] || ''; if (line !== said) { said = line; cap.textContent = line; }

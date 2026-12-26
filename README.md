@@ -4,10 +4,19 @@
 우글떼(벌레), 자율체 온(인공지능), 새벽연구소(인간)가 전기와 칩, 그리고 다음 모델을 두고 싸웁니다.
 
 - 홈페이지와 설명서: https://agi-war.vercel.app
+- [상세 설명서](https://agi-war.vercel.app/site/manual.html): 종족별 빌드 순서와 조작
 - [애플 실리콘용 내려받기](https://github.com/fbrown35/agi-war/releases/latest/download/AGI-WAR-apple-silicon.dmg)
 - [인텔용 내려받기](https://github.com/fbrown35/agi-war/releases/latest/download/AGI-WAR-intel.dmg)
 
-지금 버전은 1.1 베타입니다. 아직 시험 중이라 밸런스와 기능이 바뀔 수 있습니다.
+지도는 다섯 장입니다. 바위와 물이 지상 부대를 막고, 입구에는 장벽을 세워 길을 끊을 수 있습니다.
+
+종족마다 공격 유닛과 수송 유닛이 하늘을 날고, 마지막에는 스타링크, 병렬 연결, 균사 포위로 적의 유닛을 내 편으로 만듭니다.
+
+처음이라면 시작 화면의 부트캠프에서 종족마다 유닛과 건물, 기술을 하나씩 따라 해 볼 수 있습니다. 다음에 누를 곳은 고스트가 보여 줍니다.
+
+지금 버전은 1.2 베타입니다. 아직 시험 중이라 밸런스와 기능이 바뀔 수 있습니다.
+
+우글떼의 균사망과 지능 탄생은 실제 균사체 연구에서 출발했습니다. 출처와 게임이 상상한 부분은 [설명서](https://agi-war.vercel.app/#m11)에 나눠 적었습니다.
 
 macOS 14 이상. Apple 공증을 받지 않은 앱이라 처음 열 때 시스템 설정의 "개인정보 보호 및 보안"에서 "그래도 열기"를 눌러야 합니다.
 게임은 바탕화면 아이콘의 이름, 종류, 크기, 위치만 읽고, 파일을 바꾸거나 인터넷으로 보내지 않습니다.
@@ -20,6 +29,7 @@ Xcode 명령줄 도구만 있으면 됩니다.
 ./build.sh        # 이 맥에 맞는 앱
 ./release.sh      # DMG 두 개를 dist/에
 node test.js rules
+node playbuild.js # 규칙을 바꾼 뒤 상세 설명서의 빌드 시각을 다시 잰다
 ```
 
 브라우저로는 `game/index.html`을 열면 됩니다.

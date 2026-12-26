@@ -25,8 +25,8 @@ const Sound = (() => {
     s.connect(b); b.connect(g); send(g); s.start(t, Math.random() * .3, len);
   }
   // ── 벌레의 말: 성대 대신 몸을 떨고 턱을 부딪친다. [울음 높이, 떨림 빠르기, 길이, 턱 소리 수, 쉿 소리 높이] ──
-  const BUG = { worker: [190, 26, .34, 3, 2100], scout: [540, 48, .5, 2, 5200], a: [120, 34, .32, 5, 2900], b: [82, 11, .6, 1, 700], c: [48, 17, .85, 2, 420], mite: [620, 40, .16, 4, 4300], golem: [34, 9, 1.1, 3, 260], enkidu: [92, 21, .8, 1, 900], troll: [58, 13, .95, 1, 520], typhon: [140, 31, 1, 6, 6200], wurm: [40, 24, 1.2, 5, 1500] };
-  const CRY = { worker: ['또르르르.', '또르? 또르.'], scout: ['찌르르르...', '깜빡, 깜빡.'], a: ['카작! 카작!', '키이이...'], b: ['꾸르르르륵.', '부글... 부글...'], c: ['그으으으응.', '쿠구구구...'], mite: ['톡! 톡톡!', '찍!'], golem: ['쿠웅... 드드득.', '돌... 일어난다.'], enkidu: ['우오오오!', '크흥! 숲이 부른다.'], troll: ['그르르... 배고프다.', '쿠헤헤.'], typhon: ['쉬이이익! 콰르릉!', '쉿... 쉿... 쉿.'], wurm: ['크와아아악!', '드르르르륵... 꿀꺽.'] };
+  const BUG = { jet: [880, 34, .3, 2, 4600], van: [260, 15, .6, 3, 1500], worker: [190, 26, .34, 3, 2100], scout: [540, 48, .5, 2, 5200], a: [120, 34, .32, 5, 2900], b: [82, 11, .6, 1, 700], c: [48, 17, .85, 2, 420], mite: [620, 40, .16, 4, 4300], golem: [34, 9, 1.1, 3, 260], enkidu: [92, 21, .8, 1, 900], troll: [58, 13, .95, 1, 520], typhon: [140, 31, 1, 6, 6200], wurm: [40, 24, 1.2, 5, 1500] };
+  const CRY = { jet: ['깍! 까깍!', '쉬이익.'], van: ['딱딱딱딱.', '구르르... 딱.'], worker: ['또르르르.', '또르? 또르.'], scout: ['찌르르르...', '깜빡, 깜빡.'], a: ['카작! 카작!', '키이이...'], b: ['꾸르르르륵.', '부글... 부글...'], c: ['그으으으응.', '쿠구구구...'], mite: ['톡! 톡톡!', '찍!'], golem: ['쿠웅... 드드득.', '드드드드... 쿵.'], enkidu: ['우오오오!', '크흥! 크르르.'], troll: ['그르르... 킁킁.', '쿠헤헤.'], typhon: ['쉬이이익! 콰르릉!', '쉿... 쉿... 쉿.'], wurm: ['크와아아악!', '드르르르륵... 꿀꺽.'] };
   function chirp(u, order) {
     const [f, rate, len, n, hiss] = BUG[u], k = (order ? 1.25 : 1) * (.94 + Math.random() * .12), t = ac.currentTime, l = len / k;
     const o = ac.createOscillator(), o2 = ac.createOscillator(), am = ac.createGain(), lfo = ac.createOscillator(), dep = ac.createGain(), f1 = ac.createBiquadFilter(), g = env(2, t, l, .03);
@@ -40,10 +40,13 @@ const Sound = (() => {
   const MOUTH = {
     'dawn/worker': { rate: 1.12 }, 'dawn/scout': { rate: 1.04 }, 'dawn/a': { rate: .8 }, 'dawn/b': { rate: .93 }, 'dawn/c': { rate: .75 },
     'on/worker': { rate: 1.08, ring: 88 }, 'on/scout': { rate: 1.2, ring: 130 }, 'on/a': { rate: 1, ring: 62 }, 'on/b': { rate: 1, ring: 74 }, 'on/c': { rate: .82, ring: 41 }, 'on/grok': { rate: .66, ring: 27, dirt: 14 },
+    'dawn/jet': { rate: 1.1, ring: 210 }, 'dawn/van': { rate: .88, ring: 190 }, 'on/jet': { rate: 1.22, ring: 140 }, 'on/van': { rate: .9, ring: 66 },
     'on/fg': { rate: 1, ring: 96 }, 'on/op': { rate: .84, ring: 48 }, 'on/ut': { rate: 1.14, ring: 120 }, 'on/at': { rate: .74, ring: 30, dirt: 4 }, 'dawn/fg': { rate: 1.04, ring: 160 }, 'dawn/op': { rate: .86, ring: 70 }, 'dawn/ut': { rate: 1.16, ring: 180 }, 'dawn/at': { rate: .85, ring: 55 },
+    // 말하는 흙: 신호음 대신 제 울음을 먼저 낸다
+    'brood/golem': { rate: .7, ring: 19, dirt: 3, soil: true }, 'brood/enkidu': { rate: .84, ring: 26, soil: true }, 'brood/troll': { rate: .76, ring: 23, dirt: 4, soil: true }, 'brood/typhon': { rate: .92, ring: 37, soil: true }, 'brood/wurm': { rate: .66, ring: 16, dirt: 6, soil: true },
     nv: { rate: 1, ring: 110 }, ss: { rate: .74, ring: 33, dirt: 3 }, hx: { rate: .95, ring: 58 }, as: { rate: 1.1, ring: 150 },
   };
-  function speak(key, i) {
+  function speak(key, i, u) {
     const m = MOUTH[key], clip = clips[key]?.[i]; if (!clip) return;
     try { talking?.stop(); } catch {} // 새로 고른 유닛이 앞의 말을 끊는다
     const t = ac.currentTime + (m.ring ? .07 : 0), s = talking = ac.createBufferSource(), sum = ac.createGain(); s.buffer = clip; s.playbackRate.value = m.rate; sum.gain.value = 1;
@@ -51,7 +54,7 @@ const Sound = (() => {
       const hp = ac.createBiquadFilter(), pk = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; pk.type = 'peaking'; pk.frequency.value = 2600; pk.gain.value = 5; s.connect(hp); hp.connect(pk); pk.connect(sum);
       noise(.03, 3000, .1, 2); sum.gain.value = 1.5;
     } else { // 기계: 떨림 + 짧은 되울림. 말 앞에 신호음
-      tone(m.ring * 14, .05, { type: 'square', vol: .035 }); tone(m.ring * 21, .05, { type: 'square', vol: .03, at: .05 });
+      if (m.soil) noise(.18, BUG[u][4], .5, 3); else tone(m.ring * 14, .05, { type: 'square', vol: .035 }); if (!m.soil) tone(m.ring * 21, .05, { type: 'square', vol: .03, at: .05 });
       let src = s; if (m.dirt) { const w = ac.createWaveShaper(), n = 256; w.curve = Float32Array.from({ length: n }, (_, j) => Math.tanh((j / n * 2 - 1) * m.dirt) * .7); s.connect(w); src = w; }
       const ring = ac.createGain(), osc = ac.createOscillator(), wet = ac.createGain(), dry = ac.createGain(), comb = ac.createDelay(.05), fb = ac.createGain();
       ring.gain.value = 0; osc.frequency.value = m.ring; osc.connect(ring.gain); osc.start(t); osc.stop(t + clip.duration / m.rate + .1);
@@ -62,14 +65,16 @@ const Sound = (() => {
   }
   const keyOf = (f, u) => MOUTH[u] ? u : f + '/' + u;
   // 유닛이 말한다. 자막을 돌려준다
-  function say(f, u, order) {
-    const key = keyOf(f, u), i = turn++ % 2, text = f === 'brood' && BUG[u] ? CRY[u][i] : window.VOICE?.[key]?.[(order ? 2 : 0) + i][0];
+  // mind: 지능을 얻은 우글떼. 녹음이 있는 거대 생물만 사람의 말을 한다
+  function say(f, u, order, mind) {
+    const key = keyOf(f, u), i = turn++ % 2, bug = f === 'brood' && BUG[u] && !(mind && window.VOICE?.[key]), text = bug ? CRY[u][i] : window.VOICE?.[key]?.[(order ? 2 : 0) + i][0];
     if (!text || (order && ac && ac.currentTime - (last.say ?? -9) < 1.6)) return null;
-    if (ac && !muted) { last.say = ac.currentTime; f === 'brood' && BUG[u] ? chirp(u, order) : speak(key, (order ? 2 : 0) + i); }
+    if (ac && !muted) { last.say = ac.currentTime; bug ? chirp(u, order) : speak(key, (order ? 2 : 0) + i, u); }
     return text;
   }
   // ── 유닛마다 다른 무기 소리. k는 몸이 커질수록 낮아지는 배율 ──
   const HIT = {
+    'brood/jet': k => { noise(.05, 5200 * k, .22, 4); tone(980 * k, .09, { to: 420, type: 'triangle', vol: .08 }); }, 'on/jet': k => { tone(2700 * k, .07, { to: 900, type: 'sawtooth', vol: .04 }); tone(2400 * k, .07, { to: 800, type: 'sawtooth', vol: .04, at: .06 }); }, 'dawn/jet': k => { noise(.05, 1900 * k, .24, 2); tone(760 * k, .12, { to: 510, type: 'square', vol: .04 }); },
     'brood/a': k => { noise(.03, 3400 * k, .34, 5); noise(.04, 2300 * k, .3, 5, .045); }, 'brood/b': k => { tone(210 * k, .2, { to: 70, vol: .14, wob: 60, rate: 24 }); noise(.24, 900 * k, .22, 2, .04, 300); },
     'brood/c': k => { tone(74 * k, .3, { to: 34, vol: .34 }); noise(.16, 420 * k, .4, 1); }, 'brood/mite': () => noise(.018, 5200, .16, 6), 'brood/tower': () => { noise(.05, 4200, .22, 5, 0, 1800); tone(520, .08, { to: 240, type: 'triangle', vol: .07 }); },
     'on/a': k => { tone(1500 * k, .09, { to: 380, type: 'sawtooth', vol: .05 }); noise(.05, 6000, .12, 3); }, 'on/b': k => { tone(2100 * k, .16, { to: 440, type: 'triangle', vol: .1 }); tone(1050 * k, .2, { to: 220, vol: .06 }); },
@@ -91,12 +96,16 @@ const Sound = (() => {
     dawn: k => { [0, 60, 105].forEach(d => noise(.022, 2500 * k + d * 5, .55, 3, d / 1000)); tone(330 * k, .12, { type: 'triangle', vol: .12, at: .14 }); },
   };
   const fx = {
+    star: () => { noise(3.4, 90, 1, .6, 0, 380); tone(38, 3.2, { to: 74, vol: .4, wob: 9, rate: 23 }); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 1.1, { vol: .08, at: 3 + i * .22 })); },
+    link: () => { for (let i = 0; i < 16; i++) tone(220 * 2 ** ([0, 7, 12, 19][i % 4] / 12 + (i >> 2) * .25), .12, { type: 'square', vol: .045, at: i * .07 }); tone(55, 1.8, { to: 880, type: 'sawtooth', vol: .07, at: .3 }); },
+    ring: () => { tone(44, 1.8, { to: 88, vol: .4, wob: 10, rate: 7 }); noise(1.4, 240, .5, .8, 0, 900); [147, 196, 294].forEach((f, i) => tone(f, 1.3, { type: 'triangle', vol: .1, at: .2 + i * .16 })); }, turn: () => { tone(1175, .16, { to: 1760, vol: .06 }); tone(880, .2, { type: 'triangle', vol: .05, at: .05 }); },
     select: f => voice[f](1), order: f => voice[f](1.25),
     hit: ([f, u, form]) => (HIT[u] || HIT[f + '/' + u] || HIT[f + '/a'])((form ? .82 : 1) * (.95 + Math.random() * .1)), fall: ([f, u]) => FALL[f](u === 'c' || u === 'grok' || HIT[u] ? .6 : 1),
     morph: () => { tone(110, 1.1, { to: 880, type: 'sawtooth', vol: .06 }); [523, 784, 1047].forEach((f, i) => tone(f, .7, { vol: .09, at: .5 + i * .1 })); },
     cast: f => ({ brood: () => { noise(.3, 2600, .3, 2); tone(700, .25, { to: 180, type: 'sawtooth', vol: .06 }); }, on: () => [880, 1109, 1319].forEach((h, i) => tone(h, .18, { vol: .09, at: i * .04 })), dawn: () => [659, 494, 988].forEach((h, i) => tone(h, .1, { type: 'square', vol: .05, at: i * .08 })) })[f](),
     shock: () => { tone(90, .6, { to: 1400, type: 'sawtooth', vol: .09, wob: 300, rate: 50 }); noise(.5, 3500, .35, 1, .05, 900); }, shield: () => [330, 495, 660].forEach((f, i) => tone(f, .5, { type: 'triangle', vol: .1, at: i * .05 })),
     flash: () => { noise(.16, 1200, .35, 2, 0, 6000); tone(420, .16, { to: 1700, type: 'square', vol: .05 }); }, laser: () => { tone(2600, .5, { to: 700, type: 'sawtooth', vol: .07, wob: 40, rate: 80 }); tone(70, .5, { to: 45, vol: .22 }); noise(.45, 6500, .16, 3); }, burrow: () => { noise(.7, 160, .8, .7, 0, 420); tone(48, .7, { to: 90, vol: .32, wob: 12, rate: 18 }); },
+    wall: () => { tone(60, .6, { to: 34, vol: .4 }); noise(.4, 300, .6, .8); }, storm: () => { noise(.7, 5200, .4, .8, 0, 400); tone(1700, .5, { to: 120, type: 'sawtooth', vol: .08, wob: 500, rate: 45 }); },
     dig: () => tone(1150 + Math.random() * 300, .06, { type: 'triangle', vol: .035 }),
     boom: () => { noise(1, 200, .9, .6, 0, 60); tone(90, .8, { to: 26, vol: .4 }); for (let i = 0; i < 5; i++) noise(.06, 1200 + Math.random() * 2500, .2, 2, .1 + Math.random() * .5); },
     spot: () => { tone(988, .12, { vol: .1 }); tone(1319, .3, { vol: .1, at: .11 }); },

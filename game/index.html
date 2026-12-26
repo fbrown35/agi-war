@@ -31,12 +31,22 @@ button:hover{border-color:var(--paper)}button:focus-visible{outline:2px solid va
 .cards{display:flex;gap:16px}.card{width:252px;padding:0 18px 16px;text-align:left;background:#16323a;border-width:2px}
 .card[aria-pressed=true]{border-color:var(--c);background:#1d424b}.card canvas{position:static;width:212px;height:112px}
 .card h2{margin:0 0 4px;font-size:22px;color:var(--c)}.card p{text-align:left!important;font-size:13px!important;margin-bottom:6px!important}
+.maps{display:flex;gap:10px}.maps button{width:158px;padding:6px 6px 7px;font-weight:700}.maps button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.maps canvas{position:static;width:144px;height:78px;margin-bottom:5px;border-radius:2px}
+#menu{overflow:auto;padding-top:56px;justify-content:safe center!important}
+@media(max-height:860px){#menu>.story{display:none}}
+@media(max-height:860px){#menu{gap:12px}#menu h1{font-size:46px}.maps canvas{height:60px}.card canvas{height:84px}}
 .row{display:flex;gap:10px;align-items:center}.row button{padding:9px 18px}.row button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .go{background:var(--gold)!important;color:var(--ink)!important;font-weight:800;font-size:16px}
 #talk{position:absolute;pointer-events:none;background:#10262cee;border:1px solid var(--line);border-radius:4px;padding:8px 12px}#talk p{margin:0;text-wrap:wrap}
-#bars div{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:5px;font-size:12px}#bars i{width:100%;height:4px;margin-top:2px;background:linear-gradient(90deg,var(--t) var(--v),#ffffff22 0)}
+#bars div{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:5px;font-size:12px}#bars div:first-child:nth-last-child(n+4),#bars div:first-child:nth-last-child(n+4)~div{margin-top:1px;line-height:1.25}#bars i{width:100%;height:4px;margin-top:2px;background:linear-gradient(90deg,var(--t) var(--v),#ffffff22 0)}
 #help{position:absolute;inset:0;z-index:2;background:#0a181cee;overflow:auto;display:grid;place-items:center;padding:24px}#help>div{max-width:980px}#help h2{font-size:30px;margin:0 0 12px;letter-spacing:-.03em}#help h3{margin:0 0 6px;color:var(--gold);font-size:15px}.keys{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 44px;margin-bottom:22px}.keys p{display:flex;gap:12px;margin:4px 0}.keys kbd{flex:0 0 148px;font:700 12px ui-monospace,monospace;color:var(--mint)}#help ol{margin:0 0 20px;padding-left:20px;font-size:14px}#help button{padding:9px 22px}
 #talk{display:flex;gap:12px;align-items:center;width:460px;border-left:4px solid var(--c)}#talk b{color:var(--c)}#talk p{font-size:15px}#who{position:static;width:64px;height:64px;flex:none}
+#camp{position:absolute;width:330px;display:flex;flex-direction:column;background:#10262cf2;border:1px solid var(--line);border-top:3px solid var(--fc,var(--gold));border-radius:4px;padding:12px 14px;overflow:hidden}
+#camp p{margin:0;text-wrap:wrap}#camp h2{margin:2px 0 6px;font-size:20px;letter-spacing:-.02em}#camp small{opacity:.8}#camp .now{display:flex;gap:10px;align-items:center;background:var(--gold);color:var(--ink);font-weight:700;border-radius:3px;padding:8px 10px;margin:10px 0;min-height:50px}#camp .now kbd{flex:none;min-width:30px;text-align:center;font:800 15px ui-monospace,monospace;border:2px solid var(--ink);border-radius:4px;padding:3px 6px}
+#camp .row{gap:6px;margin-top:10px;flex-wrap:wrap}#camp .row button{padding:5px 11px}#camp .prog{height:4px;background:linear-gradient(90deg,var(--gold) var(--v),#ffffff22 0);margin:6px 0}
+#cinfo{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;overflow:auto;min-height:0}#cinfo h3{margin:10px 0 4px;font-size:13px;color:var(--gold)}#cinfo b{font-size:14px}
+#cinfo button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;padding:4px 8px 4px 4px;margin-bottom:4px}#cinfo button span{min-width:0;font-size:12px;line-height:1.35}#cinfo button b{display:block;font-size:13px}#cinfo canvas{position:static;width:44px;height:40px;flex:none}#cinfo button:disabled{opacity:.55;cursor:default}#cinfo em{font-style:normal;color:var(--gold);display:block}
+@keyframes hey{50%{box-shadow:0 0 0 3px #ffc86155,0 0 22px #ffc861}}.hey{border-color:var(--gold)!important;box-shadow:0 0 0 3px var(--gold);animation:hey 1.1s infinite;opacity:1!important}@media(prefers-reduced-motion:reduce){.hey{animation:none}}
 [hidden]{display:none!important}
 </style>
 <canvas id="map"></canvas><canvas id="cv"></canvas>
@@ -46,7 +56,8 @@ button:hover{border-color:var(--paper)}button:focus-visible{outline:2px solid va
 <section id="con"><div id="info"><canvas id="face" width="160" height="160"></canvas><div><h3></h3><p></p><div id="squad"></div></div></div><div id="cmds"></div><div id="quick"></div></section>
 <section class="wing"><b>전황</b><div id="bars"></div><small id="grid"></small></section></div>
 <div id="talk" role="status" hidden><canvas id="who" width="128" height="128"></canvas><div><b></b><p></p></div></div>
+<section id="camp" aria-label="부트캠프 안내" hidden><div id="cstep"></div><div id="cinfo"></div></section>
 <div id="toast" role="status"></div>
 <div id="menu"></div><div id="help" role="dialog" aria-label="단축키" hidden></div>
-<script src="sim.js"></script><script src="story.js"></script><script src="art.js"></script><script src="voice.js"></script><script src="help.js"></script><script src="audio.js"></script><script src="main.js"></script>
+<script src="land.js"></script><script src="sim.js"></script><script src="story.js"></script><script src="solid.js"></script><script src="models.js"></script><script src="art.js"></script><script src="voice.js"></script><script src="help.js"></script><script src="camp.js"></script><script src="audio.js"></script><script src="main.js"></script>
 </html>

@@ -5,37 +5,94 @@ const Art = (() => {
   const disc = (c, x, y, r, fill, ry = r) => { c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, TAU); c.fillStyle = fill; c.fill(); };
   const glow = (c, x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
 
-  // 색종이를 층층이 겹친 지형
+  // 완만하게 오르내리는 들판. 높이에서 비탈을 구해 왼쪽 위 빛으로 음영을 넣는다
   function terrain(cv, seed) {
     const w = cv.width, h = cv.height, c = cv.getContext('2d'), img = c.createImageData(w, h), d = img.data;
-    const cols = [[23, 54, 62], [30, 70, 76], [40, 87, 88], [54, 104, 98], [72, 121, 106], [95, 138, 113]];
+    const cols = [[46, 92, 88], [58, 106, 92], [74, 120, 94], [96, 134, 98], [124, 147, 104], [158, 160, 116]];
     const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7 + seed * 17.3) * 43758.5453; return s - Math.floor(s); };
     const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
-    const band = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) band[y * w + x] = Math.min(5, (noise(x / 150, y / 150) * .7 + noise(x / 58, y / 58) * .3) * 7 | 0);
+    const H = new Float32Array(w * h), at = (x, y) => H[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) H[y * w + x] = noise(x / 150, y / 110) * .62 + noise(x / 58, y / 42) * .28 + noise(x / 17, y / 12) * .1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x, b = band[i], up = band[Math.max(0, y - 4) * w + Math.max(0, x - 3)], dn = band[Math.min(h - 1, y + 1) * w + x];
-      const k = (up > b ? .78 : dn < b ? 1.16 : 1) * (.985 + hash(x, y) * .03);
-      for (let n = 0; n < 3; n++) d[i * 4 + n] = cols[b][n] * k;
+      const i = y * w + x, v = Math.max(0, Math.min(4.99, H[i] * 7 - 1)), b = v | 0, f = (v - b) ** 2 * (3 - 2 * (v - b)), slope = (at(x + 2, y) - at(x - 2, y)) * 5 + (at(x, y + 2) - at(x, y - 2)) * 6;
+      const k = Math.max(.7, Math.min(1.32, 1 + slope)) * (.95 + hash(x, y) * .1);
+      for (let n = 0; n < 3; n++) d[i * 4 + n] = (cols[b][n] * (1 - f) + cols[b + 1][n] * f) * k;
       d[i * 4 + 3] = 255;
     }
     c.putImageData(img, 0, 0);
   }
 
+  // 걸어서 못 가는 곳. 칸을 둥글게 이어 붙이고, 같은 모양을 조금씩 올려 두께를 낸다
+  function land(c, L) {
+    const { cols, cells, tx, ty } = L, hash = i => { const s = Math.sin(i * 91.7) * 43758.5; return s - Math.floor(s); };
+    const coat = (kinds, dy, col, wide, line = col) => { c.save(); c.translate(0, dy); const p = kinds.path ||= rim(L, kinds[0]); c.lineJoin = 'round'; c.lineWidth = wide; c.strokeStyle = line; c.fillStyle = col; if (wide) c.stroke(p); c.fill(p); c.restore(); }, bog = [2], sea = [3];
+    const each = (kind, f) => cells.forEach((v, i) => { if (v === kind) f((i % cols + .5) * tx, ((i / cols | 0) + .5) * ty, hash(i), hash(i + 999), i); });
+    coat(bog, -2, '#b9b67a', 17); coat(bog, 0, '#4d5a38', 13); coat(bog, 3, '#6b7a48', 5); each(2, (x, y, a, b) => { disc(c, x + a * 14 - 7, y + b * 12 - 6, 3 + a * 6, '#6f7d4b', 1.5 + b * 2.5); if (a > .7) { disc(c, x, y, 3, '#94a35f'); disc(c, x - 1, y - 1, 1, '#d5e0a0'); } });
+    // 강이 끊긴 자리에는 다리 밑으로 물이 이어진다
+    for (const g of L.gates) if (g.over === 3) { c.fillStyle = '#1b4f78'; c.fillRect(g.x - tx - 7, g.y - 62, tx * 2 + 14, 124); c.fillStyle = '#2b78a6'; c.fillRect(g.x - tx, g.y - 62, tx * 2, 124); c.fillStyle = '#0005'; c.fillRect(g.x - 44, g.y - 42, 88, 92); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#b98a5c' : '#c99a68'; c.fillRect(g.x - 44, g.y - 46 + i * 15, 88, 14); } c.fillStyle = '#75492b'; c.fillRect(g.x - 46, g.y - 50, 92, 5); c.fillRect(g.x - 46, g.y + 44, 92, 5); }
+    coat(sea, -2, '#e0d3a0', 17); coat(sea, 0, '#6b5238', 14); c.save(); { const p = new Path2D(); cells.forEach((v, i) => { if (v === 3) p.rect(i % cols * tx - 5, (i / cols | 0) * ty - 5, tx + 10, ty + 10); }); c.clip(p); coat(sea, 9, '#1c5c86', 10); coat(sea, 11, '#2f86b4', 4); } c.restore(); c.lineCap = 'round'; each(3, (x, y, a, b) => { if (a < .55) return; c.strokeStyle = b > .5 ? '#7cc4dd' : '#4f9fc4'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 7, y + b * 8 - 4); c.quadraticCurveTo(x, y + b * 8 - 8, x + 7, y + b * 8 - 4); c.stroke(); });
+    crag(c, L);
+  }
+  // 바위 고원. 땅에 그림자를 깔고, 옆면을 층층이 쌓아 올린 뒤 윗면을 덮는다. RISE만큼 솟아 뒤에 선 것을 가린다
+  const RISE = 22;
+  // 칸 모양의 둘레를 따라 돌며 모서리를 깎고 흔든 윤곽. 화면 끝에 닿은 변은 화면 밖까지 민다
+  function rim(L, kind) {
+    const { cols, rows, cells, tx, ty } = L, is = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && cells[y * cols + x] === kind, next = new Map(), path = new Path2D(), edge = (a, b, c, d) => { const k = a + ',' + b; next.has(k) ? next.get(k).push([c, d]) : next.set(k, [[c, d]]); };
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (is(x, y)) { if (!is(x, y - 1)) edge(x, y, x + 1, y); if (!is(x + 1, y)) edge(x + 1, y, x + 1, y + 1); if (!is(x, y + 1)) edge(x + 1, y + 1, x, y + 1); if (!is(x - 1, y)) edge(x, y + 1, x, y); }
+    const put = ([x, y]) => { const w = 4.2, X = x <= 0 ? -60 : x >= cols ? L.w + 60 : x * tx + Math.sin(x * 2.7 + y * 4.1) * w, Y = y <= 0 ? -60 : y >= rows ? L.h + 60 : y * ty + Math.sin(x * 3.9 - y * 2.3) * w; return [X, Y]; };
+    while (next.size) { const [k] = next.keys(), loop = []; let q = k.split(',').map(Number); for (;;) { const id = q.join(), out = next.get(id); if (!out) break; loop.push(q); q = out.pop(); if (!out.length) next.delete(id); }
+      const P = loop.map(put), mid = i => { const a = P[i % P.length], b = P[(i + 1) % P.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; path.moveTo(...mid(0)); for (let i = 1; i <= P.length; i++) path.quadraticCurveTo(...P[i % P.length], ...mid(i)); path.closePath(); }
+    return path;
+  }
+  function crag(c, L) {
+    const { cols, rows, cells, tx, ty } = L, hash = i => { const s = Math.sin(i * 91.7) * 43758.5; return s - Math.floor(s); };
+    const is = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows || cells[y * cols + x] === 1, shape = rim(L, 1);
+    const coat = (dx, dy, col, wide) => { c.save(); c.translate(dx, dy); c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = col; c.lineWidth = wide; if (wide) c.stroke(shape); c.fill(shape); c.restore(); };
+    c.save(); c.globalAlpha = .07; for (let i = 1; i <= 7; i++) coat(i * 2.6, i * 1.3, '#04181c', 9); c.restore();
+    const mix = (a, b, t) => `rgb(${a.map((v, i) => v + (b[i] - v) * t | 0)})`; for (let h = 0; h <= RISE; h++) { const t = h / RISE; coat(Math.sin(h * .9) * .8, -h, mix([88, 68, 52], [176, 142, 102], t), 9 + Math.sin(h * 1.1) * 1.6 - t * 2); }
+    coat(0, -RISE - 1, '#e8cd9c', 8); coat(.6, -RISE + .4, '#b9b07a', 5); coat(0, -RISE, '#a9b374', 1);
+    cells.forEach((v, i) => { if (v !== 1) return; const x = i % cols, y = i / cols | 0, X = x * tx, Y = y * ty, a = hash(i), b = hash(i + 999);
+      if (!is(x, y + 1)) for (let k = 0; k < 3; k++) { const u = X + (k + hash(i * 7 + k)) * tx / 3, q = hash(i * 5 + k), y0 = Y + ty - RISE + 5 + q * 3, y1 = Y + ty - 1 - q * 8; poly(c, [[u, y0], [u + 5 + q * 4, y0 + 1], [u + 4 + q * 2, y1], [u + 1, y1 - 3]], q > .5 ? '#4a35262e' : '#f3dcb426'); }
+      c.save(); c.translate(X + tx / 2, Y + ty / 2 - RISE); if (is(x, y - 1) && is(x, y + 1) && is(x - 1, y) && is(x + 1, y)) { c.fillStyle = b > .5 ? '#c3c98a55' : '#8b9a5c55'; c.beginPath(); c.ellipse(a * 8 - 4, b * 8 - 4, 9 + a * 6, 5 + b * 4, a * 3, 0, TAU); c.fill(); }
+      if (a > .7) { const h = 7 + b * 9; poly(c, [[2, 4], [10 + h * .5, 3], [8, 6], [0, 7]], '#0d1f1a55'); poly(c, [[-8, 4], [-5, -h * .6], [0, -h], [1, 5]], '#dcc7a0'); poly(c, [[1, 5], [0, -h], [6, -h * .5], [8, 3]], '#8a6d50'); poly(c, [[0, -h], [-5, -h * .6], [1, -h * .45], [6, -h * .5]], '#f3e3c2'); } else if (a < .16) { for (const [u, w, z] of [[-3, 0, 5], [3, 1, 6], [0, -3, 5]]) { disc(c, u, w, z, '#5f8a45'); disc(c, u - 1.3, w - 1.6, z * .62, '#8fbb5f'); } }
+      c.restore(); });
+  }
+  // 고원 뒤에 선 것을 고원이 가리게 한다: 발 아래쪽 칸이 바위면 그 자리만 고원을 다시 덮는다
+  function cover(c, L, top, x, y, r) { const i = L.at(x, y + RISE - 2), j = L.at(x - r, y + RISE - 2), k = L.at(x + r, y + RISE - 2); if (L.cells[i] !== 1 && L.cells[j] !== 1 && L.cells[k] !== 1) return; const q = top.width / L.w, X = Math.max(0, x - r * 2 - 4), Y = Math.max(0, y - RISE), w = Math.min(L.w - X, r * 4 + 8), h = Math.min(L.h - Y, RISE + r * 2); if (w > 0 && h > 0) c.drawImage(top, X * q, Y * q, w * q, h * q, X, Y, w, h); }
+  // 지도 한 장을 작게. 노란 점은 시작 자리, 하늘색 점은 초미세 팹
+  function mapView(cv, L) {
+    const c = cv.getContext('2d'), k = cv.width / L.w; c.fillStyle = '#6b9a78'; c.fillRect(0, 0, cv.width, cv.height); c.scale(k, k); land(c, L);
+    for (const g of L.gates) { c.save(); c.translate(g.x, g.y); c.scale(1.7, 1.7); gate(c, { x: 0, y: 0, dir: g.dir }, 0, true); c.restore(); }
+    for (const x of [130, L.w - 130]) for (const y of [130, L.h - 130]) disc(c, x, y, 46, '#ffc861'); disc(c, L.w / 2, L.h / 2, 34, '#7fd4ff');
+  }
+  // 비어 있는 입구: 장벽을 세울 수 있다는 말뚝과 점선
+  function gate(c, g, t, lit) {
+    c.save(); c.translate(g.x, g.y); if (g.dir === 'h') c.rotate(-TAU / 4); c.globalAlpha = lit ? 1 : .55; c.strokeStyle = lit ? '#8ff0cf' : '#f4ead4'; c.lineWidth = lit ? 3 : 1.6; c.setLineDash([6, 7]); c.lineDashOffset = lit ? -t * 20 : 0; c.beginPath(); c.moveTo(0, -40); c.lineTo(0, 40); c.stroke(); c.setLineDash([]); for (const y of [-44, 44]) disc(c, 0, y, 4.5, lit ? '#8ff0cf' : '#ffc861'); c.restore();
+  }
+  // 장벽. 입구 폭 96에 꼭 맞는다
+  function wall(c, f, dir, t, prog = 1) {
+    if (Solid.on) { c.save(); if (prog < 1) { c.globalAlpha *= .4 + prog * .4; c.beginPath(); c.rect(-90, 60 - 130 * prog, 180, 150); c.clip(); } Solid.stand(c, `wall.${f}.${dir}`, 1, dir === 'v' ? Math.PI / 2 : 0, t * .3, f === 'dawn' ? 1 : 10); c.restore(); return; }
+    c.save(); if (dir === 'h') c.rotate(-TAU / 4); c.globalAlpha *= prog < 1 ? .35 + prog * .4 : 1; const top = -50, len = 100 * prog;
+    c.fillStyle = '#0006'; c.fillRect(-13, top + 6, 34, len);
+    if (f === 'brood') { for (let i = 0; i < len / 9; i++) { const y = top + i * 9 + 4, s = Math.sin(i * 2.3) * 5; disc(c, s, y, 13, i % 2 ? '#7f8f45' : '#96a854', 9); disc(c, s - 3, y - 3, 5, '#e9efc0', 3); } c.strokeStyle = '#f2ead0'; c.lineWidth = 2; for (const k of [-1, 1]) { c.beginPath(); for (let y = 0; y <= len; y += 8) c.lineTo(Math.sin(y * .13 + k * 2) * 11, top + y); c.stroke(); } glow(c, 0, top + (t * 26 % 100) * prog, 13, '#c8ff5acc'); }
+    else if (f === 'on') { c.fillStyle = '#5a5fa8'; c.fillRect(-9, top, 18, len); for (let i = 0; i < len / 20; i++) { c.fillStyle = '#e9ebff'; c.fillRect(-12, top + i * 20 + 2, 24, 13); c.fillStyle = Math.sin(t * 4 + i) > 0 ? '#8fe9ff' : '#6f7dff'; c.fillRect(-7, top + i * 20 + 6, 14, 5); } glow(c, 0, top + len / 2, 40, '#8f9bff44'); }
+    else { c.fillStyle = '#4a5a62'; c.fillRect(-11, top, 22, len); for (let i = 0; i < len / 14; i++) poly(c, [[-11, top + i * 14 + 7], [11, top + i * 14], [11, top + i * 14 + 7], [-11, top + i * 14 + 14]], '#ffa24d'); c.fillStyle = '#c4cfd2'; c.fillRect(-14, top, 4, len); c.fillRect(10, top, 4, len); }
+    c.restore();
+  }
   // 파일 = 종이 모양 결정, 폴더 = 갈라진 폴더 모양 분출구
   function node(c, n, t) {
     const k = .62 + .38 * n.amt / n.max;
     c.save(); c.translate(n.x, n.y);
-    disc(c, 0, 17, 20, '#0006', 6);
-    c.scale(k, k);
-    if (n.kind === 'mineral') {
+    if (!Solid.on) disc(c, 0, 17, 20, '#0006', 6);
+    c.scale(k, k); if (Solid.on) stand(c, n.kind, 1, 13, 0, 1, 0);
+    if (n.kind === 'mineral') { if (!Solid.on) {
       poly(c, [[-14, -20], [5, -20], [14, -11], [14, 18], [-14, 18]], '#f2a93b');
       poly(c, [[-14, -20], [5, -20], [-3, 0], [-14, 6]], '#ffd77e'); poly(c, [[14, -11], [14, 18], [-3, 0]], '#d9822b');
-      poly(c, [[-14, 18], [-3, 0], [14, 18]], '#b9631f'); poly(c, [[5, -20], [5, -11], [14, -11]], '#fff1c9');
+      poly(c, [[-14, 18], [-3, 0], [14, 18]], '#b9631f'); poly(c, [[5, -20], [5, -11], [14, -11]], '#fff1c9'); }
       const s = Math.sin(t * 2 + n.id); if (s > .8) { c.globalAlpha = (s - .8) * 5; poly(c, [[-7, -17], [-5.5, -12], [-1, -10.5], [-5.5, -9], [-7, -4], [-8.5, -9], [-13, -10.5], [-8.5, -12]], '#fff'); c.globalAlpha = 1; }
     } else {
-      poly(c, [[-20, -13], [-6, -13], [-2, -8], [20, -8], [20, 15], [-20, 15]], '#4c3a78'); poly(c, [[-20, -3], [20, -3], [17, 15], [-17, 15]], '#7a5fc0');
-      poly(c, [[-9, -3], [-3, 5], [-6, 9], [2, 15], [5, 7], [1, 3], [8, -3]], '#e4d6ff');
+      if (!Solid.on) poly(c, [[-20, -13], [-6, -13], [-2, -8], [20, -8], [20, 15], [-20, 15]], '#4c3a78'); if (!Solid.on) poly(c, [[-20, -3], [20, -3], [17, 15], [-17, 15]], '#7a5fc0');
+      if (!Solid.on) poly(c, [[-9, -3], [-3, 5], [-6, 9], [2, 15], [5, 7], [1, 3], [8, -3]], '#e4d6ff');
       for (let i = 0; i < 3; i++) { const p = (t * .35 + i / 3 + n.id * .13) % 1; c.globalAlpha = (1 - p) * .5; disc(c, Math.sin(p * 5 + i) * 6, -4 - p * 34, 4 + p * 9, '#cbb5ff'); }
       c.globalAlpha = 1;
     }
@@ -291,25 +348,52 @@ const Art = (() => {
     rare(c, p) { slab(c, '#6b5140'); S(c, 'M-42 24Q-34 -10 -8 -14Q22 -18 42 22Q0 40-42 24Z', lin(c, -30, -14, 30, 34, '#a98465', '#6b4a38', '#33211b')); S(c, 'M-12 30Q-10 8 2 8Q14 10 14 30Q2 34-12 30Z', '#160d0c'); S(c, 'M-12 30L-9 11L12 11L14 30', null, '#c9a06b', 2.500); S(c, 'M-4 40L0 30M6 40L4 30', null, '#8fa3ad', 1.500); for (const [x, y, h, col] of [[-28, 14, 20, '#ff9bd2'], [-19, 4, 24, '#7fe0d0'], [22, 6, 26, '#b99cff'], [31, 16, 17, '#ffd27a']]) { S(c, `M${x - 5} ${y}L${x - 3} ${y - h * .7}L${x + 1} ${y - h}L${x + 5} ${y - h * .6}L${x + 5} ${y}Z`, lin(c, x - 5, y - h, x + 5, y, '#fff', col, '#3f2f55')); if (Math.sin(p + x) > .3) glow(c, x, y - h * .7, 8, '#ffffffbb'); } },
     husk(c) { slab(c, '#3a332c'); for (const [x, y, r] of [[-20, 22, 9], [4, 14, 12], [22, 26, 8]]) disc(c, x, y, r, '#17110e', r * 1.300); S(c, 'M-30 24L-24 4L-20 12L-15 -2L-10 20M12 28L16 6L21 14L27 2L30 24', null, '#6b5a4a', 2.500); for (const [x, y] of [[-6, 28], [12, 20], [-26, 30]]) orb(c, x, y, 3.500, '#fffbe0', '#cdbf86', '#6f5f32', 4.500); },
   };
+  // 입체가 안 되는 화면에서 쓰는 납작한 공중 유닛과 발사대
+  const wingArt = (col, tip) => (c, p) => { const w = Math.sin(p) * 7; S(c, `M4 0L-8 ${-20 - w}L-14 ${-18 - w}L-7 0L-14 ${18 + w}L-8 ${20 + w}Z`, tip); S(c, 'M16 0Q4 -7 -14 0Q4 7 16 0Z', col); disc(c, 9, -2, 1.6, '#fff'); };
+  const boxArt = (col, tip) => (c, p) => { for (const [x, y] of [[-15, -14], [15, -14], [-15, 14], [15, 14]]) { S(c, `M0 0L${x} ${y}`, null, '#5a6d78', 3); c.save(); c.translate(x, y); c.rotate(p * 3); S(c, 'M-8 -1L8 -1L8 1L-8 1Z', tip); c.restore(); } S(c, 'M-11 -9L11 -9L11 9L-11 9Z', col); };
+  Object.assign(brood, { jet: wingArt('#c98a4c', '#6d4a35'), van: wingArt('#fbf4e2', '#3f4a5c') }); Object.assign(on, { jet: wingArt('#f4f4fb', '#6f7dff'), van: boxArt('#f4f4fb', '#8fe9ff') }); Object.assign(dawn, { jet: boxArt('#ff9c42', '#f4f1e8'), van: boxArt('#d9a869', '#f4f1e8') });
   const HUGE = /^(fg|op|ut|at|golem|enkidu|troll|typhon|wurm)$/, DRAW = { brood, on, dawn }, cache = new Map(), FR = 12;
   function sprite(c, key, half, k, t, rate, fn) {
     const n = Math.floor(((t * rate) % 1 + 1) % 1 * FR), id = key + '|' + k.toFixed(2) + '|' + n; let im = cache.get(id);
     if (!im) { const px = Math.ceil(half * 2 * k * (window.devicePixelRatio || 1)); im = document.createElement('canvas'); im.width = im.height = px; const x = im.getContext('2d'); x.scale(px / half / 2, px / half / 2); x.translate(half, half); fn(x, n / FR * TAU); cache.set(id, im); }
     c.drawImage(im, -half * k, -half * k, half * 2 * k, half * 2 * k);
   }
-  function unit(c, f, type, r, face, t, move, form) {
-    const big = type === 'c' || type === 'grok' || HUGE.test(type), name = !form ? type : type === 'c' ? (form === 'A3' ? 'c1' : 'c3') : type + '1';
+  // 떠 있는 유닛은 몸만 띄우고 그림자는 땅에 남긴다. 값은 뜬 높이(그림 단위)
+  const LIFT = { 'brood.scout': 15, 'brood.c3': 20, 'on.scout': 17, 'on.a1': 9, 'on.c3': 5, 'brood.jet': 15, 'brood.van': 12, 'on.jet': 15, 'on.van': 12, 'dawn.jet': 15, 'dawn.van': 12 };
+  const rise = (f, type, form) => LIFT[f + '.' + naming(type, form)] || 0, naming = (type, form) => !form ? type : type === 'c' ? (form === 'A3' ? 'c1' : 'c3') : type + '1';
+  function unit(c, f, type, r, face, t, move, form, sky) { // sky: 아래에 땅이 없으면 그림자도 없다
+    const big = type === 'c' || type === 'grok' || HUGE.test(type), name = naming(type, form), k = r / (big ? 13 : 10) * 1.25;
+    if (Solid.on) { const id = corp[name] ? name : f + '.' + name, up = rise(f, type, form), m = move ? 1 : 0, go = part => Solid.turn(c, id, k * (HUGE.test(type) ? .82 : .92), face, t * (move ? 1.7 : .6), m ? 8 : 5, m, part); c.save(); c.translate(0, 6.5 * k); if (up) { sky || go(1); c.translate(0, -(up + Math.sin(t * 2) * 2) * k); go(2); } else go(3); c.restore(); return; }
+    disc(c, 0, r * .8, r * .8, '#0005', r * .3);
     c.save(); if (Math.cos(face) < 0) c.scale(-1, 1);
     sprite(c, f + name + (move ? 'm' : ''), HUGE.test(type) ? 46 : 32, r / (big ? 13 : 10) * 1.25, t, move ? 1.700 : .6, (x, p) => (DRAW[f][name] || corp[name])(x, p, move ? 1 : 0)); c.restore();
   }
+  const size = (type, r) => r / (type === 'c' || type === 'grok' || HUGE.test(type) ? 13 : 10) * 1.25, lift = (f, type, form, r) => Solid.on ? rise(f, type, form) * size(type, r) : 0;
+  // 가운데에서 머리끝까지의 높이. 체력 막대를 그 위에 놓는다
+  function crown(f, type, form, r, isBld) { if (!Solid.on) return r * 1.35; if (isBld) return (Solid.top(f + '.' + (B[f][type] ? type : 'mound')) * .95 - 14) * r / 40; const n = naming(type, form), k = size(type, r); return (Solid.top(corp[n] ? n : f + '.' + n) * (HUGE.test(type) ? .82 : .92) - 6.5 + rise(f, type, form)) * k; }
+  // 그림 칸에 통째로 들어가게 그린다. (0,0)이 칸의 가운데, w×h가 칸 크기, r은 넘지 않을 반지름
+  function portrait(c, f, type, form, r, w, h, t, face = .5) {
+    const n = naming(type, form), isBld = !!B[f][type] || type === 'mound'; if (!Solid.on) return isBld ? bld(c, f, type, r, t) : unit(c, f, type, r, 0, t, 0, form);
+    const { r: R, top } = Solid.size(corp[n] && !isBld ? n : f + '.' + (isBld ? type : n)), k = isBld ? .95 / 40 : size(type, 1) * (HUGE.test(type) ? .82 : .92), wing = type === 'jet' || type === 'van', up = isBld || wing ? 0 : rise(f, type, form) && rise(f, type, form) + 9, right = Math.max(R, top * .6 + R * .4), high = top * Solid.H + R * Solid.G * (up ? 2 : 1) + up + (wing ? R * .7 : 0); // 날갯짓하고 흔들릴 자리
+    r = Math.min(r, w / ((R + right) * k), h / (high * k)); c.save(); c.translate((R - right) / 2 * k * r, (high / 2 - R * Solid.G) * k * r - (isBld ? 14 / 40 : 6.5 * size(type, 1)) * r); if (wing) c.translate(0, lift(f, type, form, r)); isBld ? bld(c, f, type, r, t) : unit(c, f, type, r, face, t, 0, form, wing); c.restore(); // 공중 유닛은 그림자 없이 크게
+  }
+  // 지능을 얻은 거대 생물: 등에 돋은 버섯과 머리 위로 오가는 신호
+  function wit(c, r, t) {
+    glow(c, 0, -r * .9, r * (1.3 + Math.sin(t * 3) * .15), '#c8ff5a55');
+    for (const [x, y, s] of [[-.75, -.55, .26], [-.45, -.95, .34], [-.05, -1.15, .24]]) { poly(c, [[(x - .05) * r, y * r], [(x + .05) * r, y * r], [(x + .04) * r, (y + .34) * r], [(x - .04) * r, (y + .34) * r]], '#f2ead0'); c.fillStyle = '#e9ff9a'; c.beginPath(); c.ellipse(x * r, y * r, s * r, s * r * .62, 0, Math.PI, 0); c.fill(); }
+    for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.1; disc(c, Math.cos(a) * r * .8, -r * 1.45 + Math.sin(a) * r * .22, 1.9, '#f7ffd6'); }
+  }
+  const padArt = full => c => { S(c, 'M-46 22L0 4L46 22L0 42Z', '#9fb0b4'); S(c, 'M-24 20L-24 -44L-14 -44L-14 20Z', '#e2672c'); if (full) S(c, 'M-7 22L-7 -30Q0 -50 7 -30L7 22Z', '#dfe7ea'); }; B.dawn.pad = padArt(true); B.dawn.padx = padArt(false);
+  const rocket = (c, r, t) => Solid.on ? Solid.stand(c, 'dawn.ship', r / 40, YAW, t * 3, 6, 2) : S(c, 'M-7 22L-7 -30Q0 -50 7 -30L7 22Z', '#dfe7ea');
+  const YAW = .62, stand = (c, id, k, dy, phase, frames, yaw = YAW) => { c.save(); c.translate(0, dy); Solid.stand(c, id, k, yaw, phase, frames); c.restore(); };
   function bld(c, f, type, r, t, prog = 1) {
     if (!B[f][type]) type = 'mound'; // 캐는 중인 거대 생물
-    const k = r / 40; disc(c, 0, 26 * k, 48 * k, '#0006', 17 * k);
-    const go = () => sprite(c, f + type, 72, k, t, .4, B[f][type]);
+    const k = r / 40; if (!Solid.on) disc(c, 0, 26 * k, 48 * k, '#0006', 17 * k);
+    const go = () => Solid.on ? stand(c, f + '.' + type, k * .95, 14 * k, t * .4, 12) : sprite(c, f + type, 72, k, t, .4, B[f][type]);
     if (prog >= 1) return go();
-    c.save(); c.globalAlpha = .3; go(); c.globalAlpha = 1; c.beginPath(); c.rect(-72 * k, (46 - 110 * prog) * k, 144 * k, 120 * k); c.clip(); go(); c.restore();
+    c.save(); c.globalAlpha = .3; go(); c.globalAlpha = 1; c.beginPath(); c.rect(-90 * k, (46 - 120 * prog) * k, 220 * k, 160 * k); c.clip(); go(); c.restore();
   }
-  const fab = (c, r, t) => { disc(c, 0, r * .9, r * 1.5, '#0006', r * .6); sprite(c, 'fab', 60, r / 34, t, .25, fabArt); };
-  const site = (c, kind, r, t) => { disc(c, 0, r * .8, r * 1.4, '#0005', r * .6); sprite(c, 'site' + kind, 70, r / 30, t, kind === 'husk' ? 0 : .3, siteArt[kind]); };
-  return { terrain, fab, site, node, unit, bld, disc, glow, poly, TEAM, TAU };
+  const fab = (c, r, t) => { if (Solid.on) return stand(c, 'fab', r / 40, r * .25, t * .25, 16); disc(c, 0, r * .9, r * 1.5, '#0006', r * .6); sprite(c, 'fab', 60, r / 34, t, .25, fabArt); };
+  const site = (c, kind, r, t) => { if (Solid.on) return stand(c, kind, r / 38, r * .25, kind === 'husk' ? 0 : t * .3, kind === 'husk' ? 1 : 12); disc(c, 0, r * .8, r * 1.4, '#0005', r * .6); sprite(c, 'site' + kind, 70, r / 30, t, kind === 'husk' ? 0 : .3, siteArt[kind]); };
+  return { rocket, portrait, land, crag, cover, lift, crown, mapView, gate, wall, terrain, fab, site, node, unit, wit, bld, disc, glow, poly, TEAM, TAU };
 })();
