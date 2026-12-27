@@ -1,5 +1,5 @@
 // node test.js — 컴퓨터끼리 싸우게 해 규칙이 깨지지 않는지와 종족 균형을 본다.
-const assert = require('assert'), { Game, FACTIONS, UPGRADE, PROJECT, LEARN, SITES, GRID, SKILLS, TITANS, ROBOTS, MIND, MAPS, DEEP, SWARM, VAN, ARMS, LAST } = require('./game/sim.js'), Story = require('./game/story.js');
+const assert = require('assert'), { Game, FACTIONS, UPGRADE, PROJECT, LEARN, SITES, GRID, SKILLS, TITANS, ROBOTS, MIND, MAPS, DEEP, SWARM, VAN, ARMS, LAST, CHIP, EATERS } = require('./game/sim.js'), Story = require('./game/story.js');
 const F = Object.keys(FACTIONS), only = process.argv[2];
 const icons = n => Array.from({ length: n }, (_, i) => ({ name: `파일 ${i}`, folder: i % 4 === 0, size: 1 << (i % 24), x: 1660 - 90 * Math.floor(i / 8), y: 60 + 105 * (i % 8) }));
 
@@ -69,6 +69,11 @@ if (!only || only === 'rules') { // 명령 규칙
   assert.equal(c.barred(0, 'grok'), 'RSI 1단계 필요'); X.ckpt = 1 / 3; f0.queue = []; assert(!c.train(f0, 'grok')); assert.equal(c.barred(0, 'grok'), '하나만 가능');
   pass(31); const gk = c.own(0, 'grok')[0]; assert(gk);
   const calm = c.rate(gk); c.hurt(f1, gk, 400); assert(c.rate(gk) > calm * 1.5 && c.ev.some(e => e.k === 'rage'), '폭주'); c.finish(1, 'seal'); assert.equal(c.rate(gk), calm, '봉인되면 폭주하지 못한다'); assert.equal(c.barred(0, 'grok'), 'RSI 1단계 필요');
+  // 우글떼는 회사와 계약하지 않고 오염을 먹는 생명체를 키운다
+  { const b = new Game({ w: 1728, h: 940, items: icons(12), factions: ['brood', 'on'], auto: [false, false] }), f = b.spawnBld(0, 'forge', 500, 200, true), X = b.sides[0], E = Object.keys(EATERS); X.mineral = X.gas = X.chip = 9000; for (const x of [600, 690, 780]) b.spawnBld(0, 'home', x, 60, true);
+    assert(E.every(k => FACTIONS.brood.units[k] && !FACTIONS.on.units[k]) && Object.keys(CHIP).every(k => !FACTIONS.brood.units[k])); for (const k of E) assert(!b.train(f, k), k); assert.deepEqual(b.deals, {}); assert.equal(b.ev.filter(e => E.includes(e.k)).length, 5, '처음 태어날 때 이야기');
+    const nuke = b.sites.find(s => s.kind === 'nuke'), m = b.spawnUnit(0, 'bm', nuke.x + 60, nuke.y), far = { def: {}, side: 1, x: m.x + 150, y: m.y, hp: 1 }, hit = src => { m.hp = 200; b.hurt(src, m, 100); return 200 - m.hp; };
+    assert.equal(hit(far), 70, '멀리서 쏜 공격은 덜 아프다'); assert.equal(hit({ ...far, x: m.x + 20 }), 100); m.hp = 50; for (let i = 0; i < 60; i++) b.step(); assert(m.hp > 70, '원전 곁에서 아문다'); }
   // 전기와 포식
   const e = new Game({ w: 1728, h: 940, items: icons(12), factions: ['brood', 'on'], auto: [false, false] }), go2 = t => { for (let i = 0; i < 30 * t; i++) e.step(); }, at = k => e.sites.find(f => f.kind === k), [B, N] = e.sides;
   const eater = e.spawnUnit(0, 'a', at('nuke').x, at('nuke').y), gas0 = B.gas; go2(5.2); assert.equal(at('nuke').side, 0); assert.equal(e.power(0), 0, '우글떼는 전기를 쓰지 않는다');
@@ -215,3 +220,17 @@ if (!only || only === 'camp') { // 부트캠프: 빠진 것이 없고, 순서대
   }
 }
 if (!only || only === 'builds') assert.deepEqual(require('./site/buildlog.js'), require('./playbuild.js').logs(), '설명서의 빌드 시각이 규칙과 다르다. node playbuild.js로 다시 잰다');
+if (!only || only === 'rules') for (const f of F) { // 설명서의 계통도: 빠진 것이 없고, 칸이 겹치거나 화살표가 다른 칸을 지나지 않는다
+  const S = require('./game/sim.js'), { tree, route } = require('./site/tree.js'), D = FACTIONS[f], { w, h, nodes, edges } = tree(S, f), at = Object.fromEntries(nodes.map(n => [n.id, n])), box = n => [n.x - n.w / 2, n.y - n.h / 2, n.x + n.w / 2, n.y + n.h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const k of [...Object.keys(D.units), ...Object.keys(D.blds), ...Object.keys(D.tech), ...Object.keys(PROJECT).filter(k => PROJECT[k].f === f), 'deep', 'last', 'up']) assert(at[k], `계통도에 없음 ${f} ${k}`);
+  assert.equal(Object.keys(at).length, nodes.length); for (const n of nodes) { const b = box(n); assert(b[0] >= 0 && b[1] >= 0 && b[2] <= w && b[3] <= h, `밖으로 나감 ${n.id}`); for (const o of nodes) if (o !== n && o.in !== n.id && n.in !== o.id) assert(!hit(b, box(o)), `겹침 ${f} ${n.id} ${o.id}`); }
+  for (const [a, b] of edges) { let [x, y] = [0, 0]; for (const [, c, v] of route(at[a], at[b]).replace(/^M(\S+) ([^HV]+)/, (_, p, q) => { x = +p; y = +q; return ''; }).matchAll(/([HV])([\d.-]+)/g)) { const [p, q] = c === 'H' ? [+v, y] : [x, +v], s = [Math.min(x, p), Math.min(y, q), Math.max(x, p), Math.max(y, q)]; for (const n of nodes) if (n.id !== a && n.id !== b) assert(!hit(s, box(n)), `화살표가 지나감 ${f} ${a} ${b} ${n.id}`); [x, y] = [p, q]; } }
+}
+if (!only || only === 'rules') { // 건물 돌아가기: 지상 유닛은 건물과 점령지를 뚫지 못하고 돌아서 간다
+  const g = new Game({ w: 1728, h: 940, map: 'plain', items: [], factions: ['brood', 'dawn'], auto: [false, false] }), D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), run = (u, x, y, t, into) => { g.send([u], 'move', x, y); let deep = 0; for (let i = 0; i < 30 * t && u.order.t === 'move'; i++) { g.step(); for (const b of g.blocks) deep = Math.max(deep, b.r + u.r * .6 - D(u, b)); } assert(u.order.t === 'idle', `${u.type} 도착한다`); assert(into || D(u, { x, y }) < 6); return deep; };
+  const row = [-1, 0, 1].map(i => g.spawnBld(0, 'forge', 560, 250 + i * 72, true)), put = (t, x, y) => { const u = g.spawnUnit(0, t, x, y); u.scan = 99; return u; };
+  for (const t of ['a', 'c', 'golem']) { const u = put(t, 460, 250); assert(run(u, 660, 250, 20) < 3, `${t} 나란한 건물을 돌아간다`); u.hp = 0; }
+  { const u = put('a', g.fab.x - 90, g.fab.y); assert(run(u, g.fab.x + 90, g.fab.y, 8) < 3, '팹을 돌아간다'); assert(run(u, g.fab.x, g.fab.y, 8, true) < 3, '건물 안을 가리키면 앞에서 멈춘다'); u.hp = 0; }
+  { const u = put('jet', 460, 250); assert(run(u, 660, 250, 8) > 20, '하늘로는 넘어간다'); u.hp = 0; }
+  { const jet = put('jet', 460, 500), foe = g.spawnUnit(1, 'b', 460, 500); g.smart([put('a', 400, 500)], 460, 500, null); assert.equal(g.ents.at(-1).order.t, 'move', '빈 곳을 누르면 이동'); g.smart([g.ents.at(-1)], 460, 470, foe); assert.equal(g.ents.at(-1).order.id, foe.id, '누른 몸을 친다'); assert(jet && row); }
+}

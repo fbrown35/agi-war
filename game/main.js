@@ -1,5 +1,5 @@
 // 화면, 입력, HUD. 규칙은 sim.js에 있다.
-const { MAPS, land, Game, FACTIONS, UPGRADE, TECH, SKILLS, DEEP, LAST, ARMS, VAN, TITANS, ROBOTS, PROJECT, GUARD_R, CHIP, FAB, SITES, CELL, fights, LEVELS, DT, dist } = Sim, $ = id => document.getElementById(id);
+const { MAPS, land, Game, FACTIONS, UPGRADE, TECH, SKILLS, DEEP, LAST, ARMS, VAN, TITANS, ROBOTS, PROJECT, GUARD_R, CHIP, EATERS, elite, FAB, SITES, CELL, fights, LEVELS, DT, dist } = Sim, $ = id => document.getElementById(id);
 // DESKTOP은 macOS 앱이 넣어 준다. 브라우저에서 열면 예시 아이콘을 쓴다.
 const DESK = window.DESKTOP || { inset: { top: 0, bottom: 0, left: 0, right: 0 }, items: ['사진', '프로젝트', '메모.txt', '보고서.pdf', '화면 기록.mov', '예산.xlsx', '노래.mp3', '포스터.png', '백업.zip', '읽을거리'].map((name, i) => ({ name, folder: !name.includes('.'), size: 4 ** i, x: innerWidth - 60 - 95 * (i / 6 | 0), y: 60 + 100 * (i % 6) })) };
 const I = DESK.inset, HUD = 168, W = innerWidth - I.left - I.right, H = innerHeight - I.top - I.bottom - HUD, dpr = devicePixelRatio || 1;
@@ -29,7 +29,7 @@ function talk(now) {
 // ── 메뉴 ──
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 function menu(title, text, resume) {
-  const m = $('menu'); $('talk').hidden = true; m.replaceChildren(el('h1', { textContent: title }, ...(title === 'AGI WAR' ? [el('small', { textContent: '1.2 베타' })] : [])), el('p', { textContent: text })); m.hidden = false;
+  const m = $('menu'); $('talk').hidden = true; m.replaceChildren(el('h1', { textContent: title }, ...(title === 'AGI WAR' ? [el('small', { textContent: '1.3 베타' })] : [])), el('p', { textContent: text })); m.hidden = false;
   if (resume) return m.append(el('div', { className: 'row' }, el('button', { className: 'go', textContent: '계속하기', onclick: pause }), el('button', { textContent: camp ? '훈련 그만하기' : '새 게임', onclick: title0 }), el('button', { textContent: '단축키', onclick: help }), el('button', { textContent: '바탕화면으로 돌아가기', onclick: quit })));
   const cards = el('div', { className: 'cards' });
   for (const [k, f] of Object.entries(FACTIONS)) {
@@ -114,12 +114,12 @@ function ghost(t) {
 // ── 명령 단추 ──
 const KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'G'];
 function commands() {
-  const s = sel.filter(e => e.side === 0), first = s[0], d = mine().def, cost = k => `${k[0]} 미네랄${k[1] ? ` · ${k[1]} 가스` : ''}${k[2] ? ` · ${k[2]} 칩` : ''}`, out = [];
+  const s = sel.filter(e => e.side === 0), first = s[0], d = mine().def, cost = k => `${k[0]} 미네랄${k[1] ? ` · ${k[1]} 가스` : ''}${k[2] ? ` · ${k[2]} ${mine().f === 'brood' ? '오염' : '칩'}` : ''}`, out = [];
   if (!first) return out;
   if (first.bld) {
     if (!first.done) return out;
-    const robots = first.type === 'forge' && d.units.fg, list = first.type === 'forge' && buildMenu === 'air' ? ['jet', 'van'] : robots && buildMenu ? ROBOTS : { core: ['worker', 'scout'], forge: ['a', 'b', 'c', ...Object.keys(CHIP), ...(d.units.grok ? ['grok'] : [])] }[first.type] || [];
-    list.forEach((u, i) => { const k = d.units[u], why = g.barred(0, u); out.push({ key: KEYS[i], name: k.name + (k.count ? ' ×' + k.count : ''), sub: why || cost(k.cost), tip: k.text ? `${k.text} (${cost(k.cost)})` : '', off: !!why || !g.canPay(0, k.cost), run() { const b = s.filter(b => b.type === first.type && b.done).sort((a, b) => a.queue.length - b.queue.length)[0]; tryDo(g.train(b, u)); } }); });
+    const robots = first.type === 'forge' && d.units.fg, list = first.type === 'forge' && buildMenu === 'air' ? ['jet', 'van'] : robots && buildMenu ? ROBOTS : { core: ['worker', 'scout'], forge: ['a', 'b', 'c', ...Object.keys(elite(mine().f)), ...(d.units.grok ? ['grok'] : [])] }[first.type] || [];
+    list.forEach((u, i) => { const k = d.units[u], why = g.barred(0, u); out.push({ key: KEYS[i], name: k.name + (k.count ? ' ×' + k.count : ''), sub: why || cost(k.cost).replace(/ · (.+) · /, '\n$1 '), tip: k.text ? `${k.text} (${cost(k.cost)})` : '', off: !!why || !g.canPay(0, k.cost), run() { const b = s.filter(b => b.type === first.type && b.done).sort((a, b) => a.queue.length - b.queue.length)[0]; tryDo(g.train(b, u)); } }); });
     if (first.type === 'forge' && !buildMenu) out.push({ key: 'F', name: '공중', sub: '공격, 수송', run() { buildMenu = 'air'; } });
     if (first.type === 'core' && mine().f === 'on') { const why = g.idleArm(0, 'link'); out.push({ key: 'E', name: ARMS.link.name, sub: why || cost(ARMS.link.cost), tip: `모든 건물을 ${ARMS.link.time}초 동안 이으면 적의 모든 유닛을 해킹합니다 (${cost(ARMS.link.cost)})`, off: !!why || !g.canPay(0, ARMS.link.cost), run: () => tryDo(g.parallel(0)) }); }
     if (first.type === 'pad') out.push({ key: 'R', name: '스타쉽 발사', sub: first.fuel >= 1 ? '준비 끝' : `연료 ${(first.fuel || 0) * 100 | 0}%${first.stalled ? ' · 방해받아 멈춤' : ''}`, tip: '스타링크가 퍼지며 닿은 적 유닛을 모두 데려옵니다', off: !(first.fuel >= 1), run: () => tryDo(g.launch(first)) });
@@ -178,7 +178,7 @@ const call = k => { if (groups[k]) { sel = groups[k].filter(o => o.hp > 0); buil
 function fill(id, key, make) { if (put[id] === key) return; put[id] = key; $(id).replaceChildren(...make()); }
 function hud() {
   const s = mine(), p = g.pop(0), t = g.time | 0;
-  $('rm').textContent = s.mineral; $('rg').textContent = s.gas; $('rc').textContent = s.chip; $('re').textContent = s.f === 'brood' ? `포식 ${s.eaten}` : `전기 ${g.power(0)}`; $('rp').textContent = `${p.used}/${p.cap}`; $('rv').textContent = s.f === 'on' ? `모델 v1.${s.ver}` : s.f === 'brood' ? `톡톡이 ${g.own(0, 'mite').length}` : ''; $('rt').textContent = `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+  $('rm').textContent = s.mineral; $('rg').textContent = s.gas; $('rc').textContent = s.chip; $('rc').previousElementSibling.className = s.f === 'brood' ? 'c dirt' : 'c'; $('rc').parentNode.title = s.f === 'brood' ? '오염' : '칩'; $('re').textContent = s.f === 'brood' ? `포식 ${s.eaten}` : `전기 ${g.power(0)}`; $('rp').textContent = `${p.used}/${p.cap}`; $('rv').textContent = s.f === 'on' ? `모델 v1.${s.ver}` : s.f === 'brood' ? `톡톡이 ${g.own(0, 'mite').length}` : ''; $('rt').textContent = `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
   // 두 진영의 프로젝트는 서로에게 공개된다
   const rows = g.sides.flatMap((x, i) => { if (x.gone) return []; const a = g.arming(i); if (a) return [[i, `${who(i)} · ${a.name}`, Math.min(1, a.p), a.raw ? '짓는 중' : a.p >= 1 ? '발사 준비' : a.held ? '멈춤' : '준비 중']]; const k = Object.keys(PROJECT).find(k => PROJECT[k].f === x.f); if (!k) return []; const b = g.projectOf(i), done = x[PROJECT[k].done], shut = k === 'rsi' && g.foes(i).some(o => o.sealed);
     return [[i, `${who(i)} · ${PROJECT[k].name}`, done ? 1 : b ? b.qt / PROJECT[k].time : x.ckpt, done ? '완료' : shut ? '봉인됨' : b ? (b.stalled ? '방해받아 멈춤' : '진행 중') : x.ckpt ? '중단' : '대기']]; });
@@ -204,6 +204,9 @@ function hud() {
 
 // ── 입력 ──
 const at = e => ({ x: e.clientX - I.left, y: e.clientY - I.top });
+// 떠 있는 유닛은 그림자가 아니라 몸이 눌린다
+const body = o => ({ x: o.x, y: o.y - (o.bld ? 0 : Art.lift(o.f, o.type, o.def.form, o.r)) });
+const under = p => g.ents.filter(o => dist(body(o), p) < o.r + (air(o) ? 9 : 5) && g.knows(o)).sort((a, b) => !!a.bld - !!b.bld || dist(body(a), p) - dist(body(b), p))[0] || null;
 const army = () => sel.filter(u => u.unit && u.side === 0);
 function ping(x, y, col) { fx.push({ k: 'ring', x, y, col, t: 0, d: .45 }); }
 cv.onmousedown = e => {
@@ -211,7 +214,7 @@ cv.onmousedown = e => {
   if (e.button === 2 || e.ctrlKey) {
     if (mode) { mode = null; return; }
     const u = army();
-    if (u.length) { ping(p.x, p.y, g.smart(u, p.x, p.y) === 'atk' ? Art.TEAM[1] : Art.TEAM[0]); obey(u); }
+    if (u.length) { ping(p.x, p.y, g.smart(u, p.x, p.y, under(p)) === 'atk' ? Art.TEAM[1] : Art.TEAM[0]); obey(u); }
     else sel.filter(b => b.bld && b.side === 0).forEach(b => { b.rally = p; ping(p.x, p.y, Art.TEAM[0]); });
     return;
   }
@@ -226,11 +229,11 @@ onmouseup = e => {
   if (!drag || !g) return; const p = at(e), d = drag; drag = null;
   let hit;
   if (Math.hypot(p.x - d.x, p.y - d.y) < 6) {
-    const one = g.ents.filter(o => dist(o, p) < o.r + 5 && g.knows(o)).sort((a, b) => !!a.bld - !!b.bld || dist(a, p) - dist(b, p))[0];
+    const one = under(p);
     hit = !one ? [] : e.detail > 1 && one.side === 0 ? g.own(0, one.type) : [one]; // 두 번 클릭: 같은 종류 전부
   } else {
     const [x0, x1, y0, y1] = [Math.min(p.x, d.x), Math.max(p.x, d.x), Math.min(p.y, d.y), Math.max(p.y, d.y)];
-    const box = g.own(0).filter(o => o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1), units = box.filter(o => o.unit), fighters = units.filter(fights);
+    const box = g.own(0).filter(o => { const { x, y } = body(o); return x > x0 && x < x1 && y > y0 && y < y1; }), units = box.filter(o => o.unit), fighters = units.filter(fights);
     hit = fighters.length ? fighters : units.length ? units : box.slice(0, 1);
   }
   sel = d.shift ? [...new Set([...sel.filter(o => o.side === 0), ...hit])] : hit; buildMenu = false;
@@ -366,6 +369,9 @@ function draw(t, dt) {
     else if (e.k === 'dash') { c.globalAlpha = (1 - p) * .8; c.strokeStyle = '#e6ff8a'; c.lineWidth = 6 * (1 - p); c.lineCap = 'round'; c.beginPath(); c.moveTo(e.x, e.y); c.quadraticCurveTo((e.x + e.tx) / 2, Math.min(e.y, e.ty) - 26, e.tx, e.ty); c.stroke(); }
     else { const x = e.x + (e.tx - e.x) * p, y = e.y + (e.ty - e.y) * p;
       if ((CHIP[e.u] || e.u === 'grok') && (!e.melee || e.u === 'grok')) { const k = CHIP[e.u]?.color || '#ff5fa2'; c.globalAlpha = 1 - p; c.strokeStyle = k; c.lineWidth = e.u === 'as' ? 5 * (1 - p) + 1 : 2.4; c.beginPath(); if (e.u === 'grok') for (const i of [-9, 0, 9]) { c.moveTo(e.tx - 14 + i, e.ty - 16); c.quadraticCurveTo(e.tx + 6 + i, e.ty, e.tx - 6 + i, e.ty + 16); } else { c.moveTo(e.x, e.y); c.lineTo(e.tx, e.ty); } c.stroke(); Art.glow(c, e.tx, e.ty, e.u === 'as' ? 26 : 13, k + 'cc'); }
+      else if (EATERS[e.u] && !e.melee) { const col = EATERS[e.u].color, big = e.u === 'pt';
+        if (e.u === 'wx' || e.u === 'sw') { c.globalAlpha = 1 - p; c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); c.moveTo(e.x, e.y); if (e.u === 'wx') c.quadraticCurveTo((e.x + e.tx) / 2, (e.y + e.ty) / 2 + 16 * Math.sin(p * 9), e.tx, e.ty); else for (let i = 1; i < 7; i++) c.lineTo(e.x + (e.tx - e.x) * i / 6 + Math.sin(i * 8 + e.ty) * 5 * (i < 6), e.y + (e.ty - e.y) * i / 6 + Math.cos(i * 6 + e.tx) * 5 * (i < 6)); c.stroke(); Art.glow(c, e.tx, e.ty, 13, col + 'cc'); }
+        else { const h = Math.sin(p * Math.PI) * (big ? 38 : 9); Art.glow(c, x, y - h, big ? 22 : 15, col + 'dd'); for (let i = 0; i < 4; i++) Art.disc(c, x - (e.tx - e.x) * .035 * i, y - h * (1 - i * .06) + Math.sin(i * 5 + p * 12) * 3, (big ? 5 : 3.4) - i * .8, i ? col : '#fffbe6'); } }
       else if (e.melee) { c.globalAlpha = 1 - p; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(e.tx, e.ty, 6, p * 5, p * 5 + 1.8); c.stroke(); }
       else if (e.beam || e.form === 'B3' && e.f === 'dawn') { c.globalAlpha = 1 - p; c.strokeStyle = e.beam ? '#7dffb0' : '#fff'; c.lineWidth = e.beam ? 2 : 4; if (e.beam) c.setLineDash([6, 4]); c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(e.tx, e.ty); c.stroke(); c.setLineDash([]); Art.glow(c, e.tx, e.ty, 20, '#ffa24dcc'); }
       else if (e.f === 'dawn' && ROBOTS.includes(e.u) || e.u === 'typhon') { c.globalAlpha = 1 - p; c.strokeStyle = '#8fe0ff'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(e.x, e.y); for (let i = 1; i < 6; i++) c.lineTo(e.x + (e.tx - e.x) * i / 6 + Math.sin(i * 9 + e.tx) * 7, e.y + (e.ty - e.y) * i / 6 + Math.cos(i * 7 + e.ty) * 7); c.lineTo(e.tx, e.ty); c.stroke(); Art.glow(c, e.tx, e.ty, 16, '#8fe0ffcc'); }

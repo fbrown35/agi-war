@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const S = typeof module !== 'undefined' ? require('./sim.js') : root.Sim;
-  const { FACTIONS, CHIP, TITANS, ROBOTS, TECH, SKILLS, PROJECT, DEEP, LAST, ARMS, VAN, UPGRADE, SITES, fights, dist } = S;
+  const { FACTIONS, CHIP, elite, TITANS, ROBOTS, TECH, SKILLS, PROJECT, DEEP, LAST, ARMS, VAN, UPGRADE, SITES, fights, dist } = S;
   const KEYS = 'QWERTYUG', FAST = 6, MAIN = { brood: 'A', on: 'B', dawn: 'B' }, PROJ = { brood: 'mind', on: 'rsi', dawn: 'seal' };
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }, eul = w => josa(w, '을', '를'), iga = w => josa(w, '이', '가');
   const BLD = {
@@ -31,7 +31,7 @@
     if (f !== 'brood') add('변신', 'research', PROJ[f], PROJECT[PROJ[f]].name, `${PROJECT[PROJ[f]].note}. 실전에서는 적이 연구 건물 곁에 오면 멈춥니다.`, [P + 2]);
     tech('변신', P + 3, f === 'brood' ? [P + 2] : [PROJ[f]]); tech('변신', O + 1, ['lab']); tech('변신', O + 2, [O + 1]); use(O, []);
     train('하늘', 'jet', ['forge', 'lab']); train('하늘', 'van', ['forge']); add('하늘', 'load', 'load', '부대 태우기', `둘레의 지상 부대를 ${VAN.seats}기까지 태웁니다. 부대를 고르고 수송 유닛을 오른쪽 클릭해도 탑니다.`, ['van']); add('하늘', 'drop', 'drop', '벽 너머에 내리기', '바위와 강, 장벽을 넘어 상대의 뒤를 칩니다. 떨어지면 탄 부대도 함께 잃습니다.', ['van']);
-    for (const k in CHIP) train('칩', k, ['forge']); out.filter(l => CHIP[l.id]).forEach(l => l.gain += ' 실전에서는 두 회사까지만 계약할 수 있습니다.');
+    for (const k in elite(f)) train(f === 'brood' ? '오염을 먹는 것들' : '칩', k, ['forge']); out.filter(l => CHIP[l.id]).forEach(l => l.gain += ' 실전에서는 두 회사까지만 계약할 수 있습니다.');
     if (U.grok) train('칩', 'grok', ['forge', 'lab', PROJ[f]]);
     add('마지막 부대', 'research', 'deep', `${DEEP.name[f]} 연구`, DEEP.text[f] + '.', [P + 3]);
     if (f === 'brood') {
@@ -152,7 +152,7 @@
           const home = /worker|scout/.test(l.id) ? 'core' : 'forge', b = own(home).find(b => b.queue.includes(l.id)); if (b) return { wait: true, ghost: { u: l.id, at: b }, text: `${iga(D.units[l.id].name)} 나오는 중입니다` };
           const bad = wrong(); if (bad) return bad; if (!picked(home)) return { ...grab(home, home === 'core' ? 'V' : undefined) }; const wings = /jet|van/.test(l.id), bot = ROBOTS.includes(l.id), want = wings ? 'air' : bot;
           if (menu && menu !== want) return back(); if (want && !menu) return wings ? key('F', '공중 유닛을 펼칩니다') : key('B', '로봇 네 종류를 펼칩니다');
-          const order = wings ? ['jet', 'van'] : bot ? ROBOTS : home === 'core' ? ['worker', 'scout'] : ['a', 'b', 'c', ...Object.keys(CHIP), 'grok'];
+          const order = wings ? ['jet', 'van'] : bot ? ROBOTS : home === 'core' ? ['worker', 'scout'] : ['a', 'b', 'c', ...Object.keys(elite(this.f)), 'grok'];
           return { ...key(KEYS[order.indexOf(l.id)], `${eul(D.units[l.id].name)} 만듭니다`), ghost: { u: l.id, at: first } };
         }
         case 'build': case 'dig': {
@@ -194,7 +194,7 @@
       const other = (id, name, text) => ({ id, name, text, lock: id === 'up' || this.has(id) ? null : g.locked(0, id), done: id !== 'up' && this.has(id) }), bld = b => ({ id: b, b, name: D.blds[b].name, text: BLD[b], lock: D.blds[b].need && !g.has(0, D.blds[b].need) ? D.blds[D.blds[b].need].name + ' 필요' : D.blds[b].last ? g.unfit(0, b) : null });
       let rows = [], text = e.bld ? BLD[e.type] || '거대 생물이 깨어나는 중입니다.' : role[e.type] || (e.def.text || '') + '.', head = '만들 수 있는 것';
       if (e.type === 'core') { rows = [unit('worker'), unit('scout')]; if (f === 'on') rows.push({ id: 'link', name: ARMS.link.name, text: LAST.text.on, lock: this.has('last') ? null : LAST.name.on + ' 필요' }); }
-      else if (e.type === 'forge') rows = ['a', 'b', 'c', 'jet', 'van', ...Object.keys(CHIP), ...(D.units.grok ? ['grok'] : []), ...(f === 'brood' ? [] : ROBOTS)].map(unit);
+      else if (e.type === 'forge') rows = ['a', 'b', 'c', 'jet', 'van', ...Object.keys(elite(f)), ...(D.units.grok ? ['grok'] : []), ...(f === 'brood' ? [] : ROBOTS)].map(unit);
       else if (e.type === 'lab') { head = '연구할 수 있는 것'; rows = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3'].filter(k => k[1] !== '3' || k[0] === this.path).map(tech); rows.push(other('up', D.up, '모든 무기의 공격력이 오름'), other(PROJ[f], PROJECT[PROJ[f]].name, PROJECT[PROJ[f]].note), other('deep', DEEP.name[f], DEEP.text[f]), other('last', LAST.name[f], LAST.text[f])); }
       else if (e.type === 'pad') { head = '할 수 있는 것'; rows = [{ id: 'star', name: '스타쉽 발사', text: LAST.text.dawn }]; }
       else if (e.type === 'worker') { head = '지을 수 있는 것'; rows = PLACE.filter(b => D.blds[b]).map(bld); if (f === 'brood') rows.push(...Object.keys(TITANS).map(unit)); }
