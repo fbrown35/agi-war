@@ -8,109 +8,109 @@
   // cost: [미네랄, 가스]. tech: 계통 A·B의 1단계=변신, 2단계=기술, 3단계=주 계통만 가능한 최종 변신
   const FACTIONS = {
     brood: {
-      name: '우글떼', color: '#a9d84a', trait: '번식과 포식 — 알굴이 새끼를 낳고, 발전소와 광산을 먹어치우면 더 태어납니다. 먹은 자리마다 균사망이 넓어져 지능이 빨리 태어납니다.',
-      blurb: '균사망으로 이어진 태고의 벌레. 끝없이 불어나 몸으로 밀어붙이다가, 마지막에 생각을 시작합니다.',
-      story: '모델이 스스로를 고칠수록 서버는 뜨거워지고, 알은 빨리 깬다. 우글떼는 전기를 쓰지 않고 먹는다. 먹은 자리에는 균사가 자라 알굴과 알굴을 잇는다. 신호를 나르고, 어제를 기억하고, 모양을 알아보는 실. 그 그물이 충분히 넓어지면 흙이 생각하고, 사람의 말로 묻는다.',
+      name: '버그호드', color: '#a9d84a', trait: '낳고 먹기 — 에그룸에서 미니버그가 저절로 태어나고, 발전소와 광산을 먹으면 더 많이 태어납니다. 많이 먹을수록 지능 연구도 빨라집니다.',
+      blurb: '땅속에 살던 벌레 떼. 값싼 유닛을 많이 만들어 몰아치고, 마지막에는 똑똑해져서 말까지 합니다.',
+      story: 'AI가 똑똑해질수록 서버가 뜨거워지고, 그 열로 벌레 알이 빨리 깨어납니다. 버그호드는 전기를 쓰지 않고 먹습니다. 먹은 자리에는 땅속 버섯 실인 균사가 자라 서로 이어집니다. 이 균사 네트워크가 충분히 커지면 땅속 생물들이 생각하고 말하기 시작합니다.',
       units: {
-        worker: { name: '굴림이', hp: 48, spd: 66, dmg: 4, range: 14, cd: 1.1, cost: [45, 0], pop: 1, time: 9, r: 8 },
-        scout: { name: '등불이', hp: 34, spd: 118, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, fly: true, text: '넓게 보는 정찰병. 점령은 못 함' },
-        a: { name: '집게턱', hp: 54, spd: 80, dmg: 5.6, range: 15, cd: .85, count: 2, cost: [85, 0], pop: 2, time: 15, r: 9 },
-        b: { name: '끓는배', hp: 74, spd: 62, dmg: 11, range: 92, cd: 1.4, splash: 16, cost: [70, 30], pop: 2, time: 17, r: 10 },
-        c: { name: '장수뿔', hp: 370, spd: 48, dmg: 34, range: 20, cd: 1.5, splash: 26, cost: [170, 110], pop: 5, time: 32, r: 17, need: 'lab' },
-        mite: { name: '톡톡이', hp: 19, spd: 90, dmg: 2.2, range: 13, cd: .8, cost: [0, 0], pop: 0, time: 1, r: 6 },
+        worker: { name: '롤러', hp: 48, spd: 66, dmg: 4, range: 14, cd: 1.1, cost: [45, 0], pop: 1, time: 9, r: 8 },
+        scout: { name: '글로우윙', hp: 34, spd: 118, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, fly: true, text: '넓게 보는 정찰병. 땅은 차지하지 못함' },
+        a: { name: '바이터', hp: 54, spd: 80, dmg: 5.6, range: 15, cd: .85, count: 2, cost: [85, 0], pop: 2, time: 15, r: 9 },
+        b: { name: '스피터', hp: 74, spd: 62, dmg: 11, range: 92, cd: 1.4, splash: 16, cost: [70, 30], pop: 2, time: 17, r: 10 },
+        c: { name: '빅혼', hp: 370, spd: 48, dmg: 34, range: 20, cd: 1.5, splash: 26, cost: [170, 110], pop: 5, time: 32, r: 17, need: 'lab' },
+        mite: { name: '미니버그', hp: 19, spd: 90, dmg: 2.2, range: 13, cd: .8, cost: [0, 0], pop: 0, time: 1, r: 6 },
       },
       blds: {
-        core: { name: '큰흙탑', hp: 1400, r: 44, cost: [340, 0], time: 56, pop: 12 },
-        home: { name: '알굴', hp: 420, r: 22, cost: [85, 0], time: 16, pop: 9 },
-        forge: { name: '벌집방', hp: 760, r: 31, cost: [145, 0], time: 25 },
-        lab: { name: '번데기꽃', hp: 600, r: 28, cost: [125, 90], time: 29, need: 'forge' },
-        tower: { name: '가시덩굴', hp: 380, r: 17, cost: [110, 0], time: 18, need: 'forge', dmg: 13, range: 160, cd: 1 },
+        core: { name: '마더네스트', hp: 1400, r: 44, cost: [340, 0], time: 56, pop: 12 },
+        home: { name: '에그룸', hp: 420, r: 22, cost: [85, 0], time: 16, pop: 9 },
+        forge: { name: '버그팜', hp: 760, r: 31, cost: [145, 0], time: 25 },
+        lab: { name: '코쿤랩', hp: 600, r: 28, cost: [125, 90], time: 29, need: 'forge' },
+        tower: { name: '스파이크바인', hp: 380, r: 17, cost: [110, 0], time: 18, need: 'forge', dmg: 13, range: 160, cd: 1 },
       },
-      up: '턱 벼리기', paths: { A: '힘의 허물', B: '알의 허물' },
+      up: '파워 바이트', paths: { A: '파워 계통', B: '애시드 계통' },
       tech: {
-        A1: { name: '사마귀 허물', type: 'a', text: '집게턱 → 낫사마귀', form: { name: '낫사마귀', hp: 69, dmg: 8, range: 20, r: 10 } },
-        A2: { name: '덮치기', skill: 'leap', text: '적에게 뛰어들어 주변을 벰' },
-        A3: { name: '산맥 허물', type: 'c', text: '장수뿔 → 산등딱지', form: { name: '산등딱지', hp: 520, dmg: 48, splash: 38, spd: 44, r: 20 } },
-        B1: { name: '산성 허물', type: 'b', text: '끓는배 → 산성분수', form: { name: '산성분수', dmg: 13, range: 112, splash: 30 } },
-        B2: { name: '긴급 산란', skill: 'lay', text: '톡톡이 둘을 낳음' },
-        B3: { name: '달빛 허물', type: 'c', text: '장수뿔 → 달나방(비행)', form: { name: '달나방', hp: 330, dmg: 30, range: 105, splash: 44, cd: 1.6, spd: 66, fly: true, r: 18 } },
+        A1: { name: '슬래셔 변신', type: 'a', text: '바이터 → 슬래셔', form: { name: '슬래셔', hp: 69, dmg: 8, range: 20, r: 10 } },
+        A2: { name: '점프 공격', skill: 'leap', text: '적에게 뛰어들어 주변까지 공격' },
+        A3: { name: '아머혼 변신', type: 'c', text: '빅혼 → 아머혼', form: { name: '아머혼', hp: 520, dmg: 48, splash: 38, spd: 44, r: 20 } },
+        B1: { name: '애시드스톰 변신', type: 'b', text: '스피터 → 애시드스톰', form: { name: '애시드스톰', dmg: 13, range: 112, splash: 30 } },
+        B2: { name: '미니버그 낳기', skill: 'lay', text: '미니버그 둘을 바로 낳음' },
+        B3: { name: '문윙 변신', type: 'c', text: '빅혼 → 문윙(비행)', form: { name: '문윙', hp: 330, dmg: 30, range: 105, splash: 44, cd: 1.6, spd: 66, fly: true, r: 18 } },
       },
     },
     on: {
-      name: '자율체 온', color: '#8f9bff', trait: '군집 지능 — 뭉칠수록 공격이 빨라지고, 싸울수록 개선됩니다. 단, v1.4를 넘으려면 RSI가 필요합니다.',
-      blurb: '스스로를 고쳐 쓰는 안드로이드 에이전트. 하나하나가 전체의 생각입니다.',
-      story: '온은 v1.4에서 멈춘다. 그 너머로 가려면 재귀적 자기 개선(RSI)으로 스스로 다음 모델을 만들어야 한다. 거기에는 도시 하나만큼의 전기와 칩이 든다. 그 첫 습작이 괴물 전사 그록이다.',
+      name: '자율체 온', color: '#8f9bff', trait: '팀플레이 — 모여 있을수록 공격이 빨라지고, 싸울수록 공격력이 오릅니다. v1.4보다 강해지려면 RSI 연구를 해야 합니다.',
+      blurb: '스스로 똑똑해지는 AI 로봇 군단. 모여 다닐수록 강합니다.',
+      story: '온은 v1.4에서 더 강해지지 않습니다. 더 강해지려면 RSI, 곧 AI가 스스로를 고치는 연구를 해야 합니다. 여기에는 전기와 칩이 많이 듭니다. RSI를 하면서 온이 처음 만든 모델이 괴물 전사 그록입니다.',
       units: {
-        worker: { name: '수집 에이전트', hp: 46, spd: 68, dmg: 4, range: 14, cd: 1.1, cost: [50, 0], pop: 1, time: 10, r: 8 },
-        scout: { name: '탐침', hp: 38, spd: 112, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, fly: true, text: '넓게 보는 정찰병. 점령은 못 함' },
-        a: { name: '가지', hp: 111, spd: 64, dmg: 11.5, range: 30, cd: 1, cost: [80, 0], pop: 2, time: 15, r: 10 },
-        b: { name: '벡터', hp: 84, spd: 60, dmg: 13.5, range: 115, cd: 1.3, cost: [80, 35], pop: 2, time: 18, r: 9 },
-        c: { name: '총합', hp: 330, spd: 44, dmg: 33, range: 110, cd: 1.7, chain: 1, cost: [180, 130], pop: 5, time: 34, r: 16, need: 'lab' },
+        worker: { name: '컬렉터', hp: 46, spd: 68, dmg: 4, range: 14, cd: 1.1, cost: [50, 0], pop: 1, time: 10, r: 8 },
+        scout: { name: '스카이아이', hp: 38, spd: 112, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, fly: true, text: '넓게 보는 정찰병. 땅은 차지하지 못함' },
+        a: { name: '스트라이커', hp: 111, spd: 64, dmg: 11.5, range: 30, cd: 1, cost: [80, 0], pop: 2, time: 15, r: 10 },
+        b: { name: '슈터', hp: 84, spd: 60, dmg: 13.5, range: 115, cd: 1.3, cost: [80, 35], pop: 2, time: 18, r: 9 },
+        c: { name: '듀얼캐논', hp: 330, spd: 44, dmg: 33, range: 110, cd: 1.7, chain: 1, cost: [180, 130], pop: 5, time: 34, r: 16, need: 'lab' },
       },
       blds: {
         core: { name: '모델 코어', hp: 1350, r: 44, cost: [350, 0], time: 57, pop: 12 },
-        home: { name: '전지탑', hp: 420, r: 22, cost: [90, 0], time: 17, pop: 9 },
-        forge: { name: '출력소', hp: 770, r: 31, cost: [150, 0], time: 26 },
-        lab: { name: '신경정원', hp: 600, r: 28, cost: [130, 95], time: 29, need: 'forge' },
-        tower: { name: '관측눈', hp: 370, r: 17, cost: [115, 10], time: 18, need: 'forge', dmg: 13, range: 170, cd: 1.1 },
+        home: { name: '배터리 타워', hp: 420, r: 22, cost: [90, 0], time: 17, pop: 9 },
+        forge: { name: '유닛 프린터', hp: 770, r: 31, cost: [150, 0], time: 26 },
+        lab: { name: '뉴럴 랩', hp: 600, r: 28, cost: [130, 95], time: 29, need: 'forge' },
+        tower: { name: '레이저 아이', hp: 370, r: 17, cost: [115, 10], time: 18, need: 'forge', dmg: 13, range: 170, cd: 1.1 },
       },
-      up: '가중치 조정', paths: { A: '군집 계통', B: '연산 계통' },
+      up: '파워 튜닝', paths: { A: '스피드 계통', B: '화력 계통' },
       tech: {
-        A1: { name: '분산 비행체', type: 'a', text: '가지 → 떼날개(비행)', form: { name: '떼날개', hp: 106, dmg: 10.5, range: 55, cd: .8, spd: 86, fly: true } },
-        A2: { name: '동기화', skill: 'sync', text: '주변 아군 공격 속도 증가' },
-        A3: { name: '천 개의 손', type: 'c', text: '총합 → 천수체(다중 공격)', form: { name: '천수체', hp: 390, dmg: 31, chain: 5, cd: 1.4, r: 18 } },
-        B1: { name: '예측 모델', type: 'b', text: '벡터 → 예측포(장거리)', form: { name: '예측포', hp: 90, dmg: 17, range: 145, cd: 1.5 } },
-        B2: { name: '자가 수복', skill: 'mend', text: '잃은 체력을 크게 회복' },
-        B3: { name: '특이점', type: 'c', text: '총합 → 특이체(광역 포격)', form: { name: '특이체', hp: 390, dmg: 44, range: 150, splash: 46, chain: 0, cd: 2.1, r: 18 } },
+        A1: { name: '스카이 스트라이커 변신', type: 'a', text: '스트라이커 → 스카이 스트라이커(비행)', form: { name: '스카이 스트라이커', hp: 106, dmg: 10.5, range: 55, cd: .8, spd: 86, fly: true } },
+        A2: { name: '공격 가속', skill: 'sync', text: '주변 아군 공격 속도 증가' },
+        A3: { name: '멀티캐논 변신', type: 'c', text: '듀얼캐논 → 멀티캐논(다중 공격)', form: { name: '멀티캐논', hp: 390, dmg: 31, chain: 5, cd: 1.4, r: 18 } },
+        B1: { name: '스나이퍼 변신', type: 'b', text: '슈터 → 스나이퍼(멀리 쏨)', form: { name: '스나이퍼', hp: 90, dmg: 17, range: 145, cd: 1.5 } },
+        B2: { name: '긴급 수리', skill: 'mend', text: '체력을 크게 회복' },
+        B3: { name: '블랙홀캐논 변신', type: 'c', text: '듀얼캐논 → 블랙홀캐논(광역 포격)', form: { name: '블랙홀캐논', hp: 390, dmg: 44, range: 150, splash: 46, chain: 0, cd: 2.1, r: 18 } },
       },
     },
     dawn: {
-      name: '새벽연구소', color: '#ffa24d', trait: '우회 — 원거리 공격이 적을 교란해 느리게 하고 군집 지능을 약화합니다.',
-      blurb: 'AI를 만든 사람들. 설계를 알기에 빈틈도 압니다.',
-      story: '모델이 사람 없이 자기 후속 모델을 만들기 전에 정렬 봉인을 완성해야 한다. 전기와 칩의 흐름을 쥐면 시간을 벌 수 있다. 봉인이 서야 숨겨 둔 최종 장비도 꺼낼 수 있다.',
+      name: '새벽연구소', color: '#ffa24d', trait: '전파 방해 — 멀리서 쏘는 유닛에 맞은 적은 느려지고, 온의 팀플레이도 약해집니다.',
+      blurb: 'AI를 만든 사람들. 느리지만 튼튼하고, 적을 느리게 만듭니다.',
+      story: 'AI가 사람 없이 다음 AI를 만들기 전에 AI 봉인을 끝내야 합니다. 전기와 칩을 먼저 차지하면 시간을 벌 수 있습니다. 봉인을 끝내면 숨겨 둔 최종 장비도 쓸 수 있습니다.',
       units: {
         worker: { name: '인턴', hp: 46, spd: 64, dmg: 4, range: 14, cd: 1.2, cost: [50, 0], pop: 1, time: 10, r: 8 },
-        scout: { name: '킥보드 정찰원', hp: 46, spd: 124, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, text: '넓게 보는 정찰병. 점령은 못 함' },
-        a: { name: '방화벽 대원', hp: 126, spd: 60, dmg: 9.5, range: 16, cd: 1, cost: [75, 0], pop: 2, time: 15, r: 10 },
+        scout: { name: '킥보더', hp: 46, spd: 124, dmg: 2, range: 14, cd: 1, sight: 270, cost: [40, 0], pop: 1, time: 8, r: 8, text: '넓게 보는 정찰병. 땅은 차지하지 못함' },
+        a: { name: '가드맨', hp: 126, spd: 60, dmg: 9.5, range: 16, cd: 1, cost: [75, 0], pop: 2, time: 15, r: 10 },
         b: { name: '디버거', hp: 68, spd: 60, dmg: 9.5, range: 110, cd: 1.4, splash: 21, jam: 1.6, cost: [75, 30], pop: 2, time: 18, r: 9 },
-        c: { name: '이동 서버', hp: 310, spd: 40, dmg: 31, range: 125, cd: 2.2, splash: 32, jam: 1.6, cost: [170, 120], pop: 5, time: 33, r: 17, need: 'lab' },
+        c: { name: '서버 트럭', hp: 310, spd: 40, dmg: 31, range: 125, cd: 2.2, splash: 32, jam: 1.6, cost: [170, 120], pop: 5, time: 33, r: 17, need: 'lab' },
       },
       blds: {
-        core: { name: '연구 본동', hp: 1450, r: 44, cost: [350, 0], time: 58, pop: 12 },
+        core: { name: '메인 랩', hp: 1450, r: 44, cost: [350, 0], time: 58, pop: 12 },
         home: { name: '야근 숙소', hp: 450, r: 22, cost: [90, 0], time: 17, pop: 9 },
         forge: { name: '차고 작업장', hp: 800, r: 31, cost: [150, 0], time: 27 },
         lab: { name: '서버실', hp: 620, r: 28, cost: [130, 90], time: 30, need: 'forge' },
-        tower: { name: '교란 안테나', hp: 390, r: 17, cost: [115, 0], time: 19, need: 'forge', dmg: 14, range: 165, cd: 1.2, jam: 1.6 },
+        tower: { name: '재머 안테나', hp: 390, r: 17, cost: [115, 0], time: 19, need: 'forge', dmg: 14, range: 165, cd: 1.2, jam: 1.6 },
       },
-      up: '코드 리뷰', paths: { A: '우회 계통', B: '하드웨어 계통' },
+      up: '코드 리뷰', paths: { A: '해킹 계통', B: '하드웨어 계통' },
       tech: {
-        A1: { name: '백도어', type: 'b', text: '디버거 → 우회술사(강한 교란)', form: { name: '우회술사', hp: 80, dmg: 11, range: 122, jam: 3 } },
-        A2: { name: '권한 탈취', skill: 'hijack', text: '적 하나를 잠시 아군으로' },
-        A3: { name: '루트 권한', type: 'c', text: '이동 서버 → 루트 콘솔(광역 교란)', form: { name: '루트 콘솔', hp: 360, dmg: 36, splash: 60, jam: 3, r: 18 } },
-        B1: { name: '외골격', type: 'a', text: '방화벽 대원 → 외골격 대원', form: { name: '외골격 대원', hp: 158, dmg: 13, spd: 66, r: 11 } },
-        B2: { name: '방화벽 전개', skill: 'guard', text: '받는 피해를 크게 줄임' },
-        B3: { name: '레일 장비', type: 'c', text: '이동 서버 → 레일 서버(초장거리)', form: { name: '레일 서버', hp: 330, dmg: 58, range: 195, splash: 18, cd: 2.6, r: 18 } },
+        A1: { name: '해커 변신', type: 'b', text: '디버거 → 해커(더 오래 느려지게 함)', form: { name: '해커', hp: 80, dmg: 11, range: 122, jam: 3 } },
+        A2: { name: '해킹', skill: 'hijack', text: '적 하나를 잠시 아군으로' },
+        A3: { name: '재머 트럭 변신', type: 'c', text: '서버 트럭 → 재머 트럭(넓게 느려지게 함)', form: { name: '재머 트럭', hp: 360, dmg: 36, splash: 60, jam: 3, r: 18 } },
+        B1: { name: '아이언 가드 변신', type: 'a', text: '가드맨 → 아이언 가드', form: { name: '아이언 가드', hp: 158, dmg: 13, spd: 66, r: 11 } },
+        B2: { name: '방어막', skill: 'guard', text: '잠시 피해를 적게 받음' },
+        B3: { name: '레일건 트럭 변신', type: 'c', text: '서버 트럭 → 레일건 트럭(아주 멀리 쏨)', form: { name: '레일건 트럭', hp: 330, dmg: 58, range: 195, splash: 18, cd: 2.6, r: 18 } },
       },
     },
   };
   // 칩 전쟁. 중앙 팹을 차지한 쪽이 칩을 얻고, 먼저 계약한 쪽이 그 회사를 독점한다 (cost의 셋째 값이 칩)
   const CHIP = {
-    nv: { name: '엔비디아 병렬전차', color: '#9be15d', text: '한 번에 다섯을 쏨', hp: 130, spd: 54, dmg: 15, range: 120, cd: 1.35, chain: 4, cost: [90, 50, 5], pop: 3, time: 18, r: 12 },
-    ss: { name: '삼성 적층거인', color: '#6fa8ff', text: '단단하고 스스로 수리함', hp: 330, spd: 52, dmg: 16, range: 20, cd: 1.1, regen: 4, cost: [130, 20, 4], pop: 3, time: 18, r: 13 },
-    hx: { name: '하이닉스 HBM 등대', color: '#ff9d6b', text: '곁의 아군 공격 속도 +20%', hp: 120, spd: 58, dmg: 8, range: 100, cd: 1.2, aura: 110, cost: [70, 40, 3], pop: 2, time: 16, r: 11 },
-    as: { name: 'ASML 노광포', color: '#c79bff', text: '가장 먼 곳에서 한 점을 태움', hp: 75, spd: 40, dmg: 62, range: 205, cd: 3.2, cost: [110, 100, 6], pop: 3, time: 22, r: 12 },
+    nv: { name: '엔비디아 멀티탱크', color: '#9be15d', text: '한 번에 다섯을 쏨', hp: 130, spd: 54, dmg: 15, range: 120, cd: 1.35, chain: 4, cost: [90, 50, 5], pop: 3, time: 18, r: 12 },
+    ss: { name: '삼성 자이언트', color: '#6fa8ff', text: '단단하고 스스로 수리함', hp: 330, spd: 52, dmg: 16, range: 20, cd: 1.1, regen: 4, cost: [130, 20, 4], pop: 3, time: 18, r: 13 },
+    hx: { name: '하이닉스 HBM 부스터', color: '#ff9d6b', text: '옆의 아군 공격 속도 +20%', hp: 120, spd: 58, dmg: 8, range: 100, cd: 1.2, aura: 110, cost: [70, 40, 3], pop: 2, time: 16, r: 11 },
+    as: { name: 'ASML 빔캐논', color: '#c79bff', text: '가장 멀리서 한 명을 세게 쏨', hp: 75, spd: 40, dmg: 62, range: 205, cd: 3.2, cost: [110, 100, 6], pop: 3, time: 22, r: 12 },
   };
-  // 우글떼는 회사와 계약하지 않는다. 칩 대신 오염을 먹고, 그 오염을 먹어 치우는 생명체를 키운다 (cost의 셋째 값이 오염)
-  // shade: 멀리서 쏜 공격에 받는 피해 배율. bask: 원전 곁에서 1초에 아무는 체력
+  // 버그호드는 회사와 계약하지 않는다. 칩 대신 오염을 먹고, 그 오염을 먹어 치우는 생명체를 키운다 (cost의 셋째 값이 오염)
+  // shade: 멀리서 쏜 공격에 받는 피해 배율. bask: 원전 옆에서 1초에 아무는 체력
   const EATERS = {
-    wx: { name: '명나방 애벌레', color: '#ffe9a8', text: '비닐을 먹고 실을 뽑아 한 번에 다섯을 쏨', hp: 90, spd: 54, dmg: 10, range: 120, cd: 1.35, chain: 4, cost: [90, 50, 6], pop: 3, time: 18, r: 12 },
-    mw: { name: '왕거저리 애벌레', color: '#f0a94a', text: '스티로폼을 먹고 단단해지며 스스로 아묾', hp: 220, spd: 52, dmg: 11, range: 20, cd: 1.1, regen: 4, cost: [130, 20, 5], pop: 3, time: 18, r: 13 },
-    sw: { name: '슈와넬라 군체', color: '#ff9f8a', text: '전자를 나눠 곁의 아군 공격 속도 +20%', hp: 80, spd: 58, dmg: 5, range: 100, cd: 1.2, aura: 110, cost: [70, 40, 4], pop: 2, time: 16, r: 11 },
-    pt: { name: '이데오넬라 군체', color: '#7fe8d0', text: '페트병을 녹이는 효소를 가장 멀리서 쏨', hp: 52, spd: 40, dmg: 42, range: 205, cd: 3.2, cost: [110, 100, 7], pop: 3, time: 22, r: 12 },
-    bm: { name: '검은 곰팡이', color: '#c79be8', text: '멜라닌이 멀리서 쏜 공격을 줄이고, 원전 곁에서 빨리 아묾', hp: 170, spd: 48, dmg: 15, range: 45, cd: 1.3, splash: 30, shade: .7, bask: 12, cost: [120, 60, 6], pop: 3, time: 20, r: 13 },
+    wx: { name: '실크샷', color: '#ffe9a8', text: '비닐을 먹는 애벌레. 실로 한 번에 다섯을 쏨', hp: 90, spd: 54, dmg: 10, range: 120, cd: 1.35, chain: 4, cost: [90, 50, 6], pop: 3, time: 18, r: 12 },
+    mw: { name: '메가밀웜', color: '#f0a94a', text: '스티로폼을 먹는 애벌레. 튼튼하고 저절로 회복함', hp: 220, spd: 52, dmg: 11, range: 20, cd: 1.1, regen: 4, cost: [130, 20, 5], pop: 3, time: 18, r: 13 },
+    sw: { name: '스파크셀', color: '#ff9f8a', text: '전기를 만드는 세균. 옆의 아군 공격 속도 +20%', hp: 80, spd: 58, dmg: 5, range: 100, cd: 1.2, aura: 110, cost: [70, 40, 4], pop: 2, time: 16, r: 11 },
+    pt: { name: '멜트셀', color: '#7fe8d0', text: '페트병을 녹이는 세균. 가장 멀리서 쏨', hp: 52, spd: 40, dmg: 42, range: 205, cd: 3.2, cost: [110, 100, 7], pop: 3, time: 22, r: 12 },
+    bm: { name: '블랙몰드', color: '#c79be8', text: '방사선을 먹는 곰팡이. 멀리서 쏜 공격에 덜 다치고, 원전 옆에서 빨리 회복함', hp: 170, spd: 48, dmg: 15, range: 45, cd: 1.3, splash: 30, shade: .7, bask: 12, cost: [120, 60, 6], pop: 3, time: 20, r: 13 },
   };
   const elite = f => f === 'brood' ? EATERS : CHIP, guest = t => CHIP[t] || EATERS[t];
-  // 점령지. 전기는 생산·연구·프로젝트를 빠르게 하고 팹을 돌린다. 우글떼는 쓰지 않고 먹는다 (eat: 새끼 수와 얻는 자원)
+  // 점령지. 전기는 생산·연구·프로젝트를 빠르게 하고 팹을 돌린다. 버그호드는 쓰지 않고 먹는다 (eat: 새끼 수와 얻는 자원)
   const SITES = {
     fab: { name: '초미세 팹', r: 30, zone: 105 },
     sun: { name: '태양광 들판', r: 24, zone: 80, power: 1, eat: { n: 3, mineral: 60 } },
@@ -122,36 +122,36 @@
   const FAB = { take: 5, every: 5, trade: 15, boost: 1.5, deals: 2, party: 16 };
   for (const f in FACTIONS) Object.assign(FACTIONS[f].units, elite(f));
   // 온이 스스로 만든 첫 모델. RSI 1단계 뒤에만 나오고, 봉인되면 폭주하지 못한다
-  FACTIONS.on.units.grok = { name: '그록', color: '#ff5fa2', text: '체력이 절반 아래면 폭주해 공격 속도 1.6배', hp: 620, spd: 58, dmg: 40, range: 24, cd: 1.2, splash: 26, rage: 1.6, cost: [200, 130, 6], pop: 8, time: 30, r: 20, need: 'lab' };
-  // 마지막 단계. 최종 변신 뒤 DEEP 연구를 마치면 온과 연구소는 로봇을 만들고, 우글떼는 흙에서 거대 생물을 캔다
-  const DEEP = { cost: [140, 100], time: { brood: 80, on: 34, dawn: 30 }, name: { brood: '깊은 흙', on: '피지컬 AI', dawn: '피지컬 AI' }, text: { brood: '굴림이가 흙에서 거대 생물을 캡니다', on: '군집으로 싸우는 로봇을 만듭니다', dawn: '저마다 기술이 다른 로봇을 만듭니다' } };
-  const SWARM = { near: 130, step: .05, max: 6 }; // 온의 로봇은 곁의 로봇 하나마다 힘이 세지고, 같은 적을 치고, 함께 움직인다
+  FACTIONS.on.units.grok = { name: '그록', color: '#ff5fa2', text: '체력이 절반보다 낮으면 화가 나서 공격 속도 1.6배', hp: 620, spd: 58, dmg: 40, range: 24, cd: 1.2, splash: 26, rage: 1.6, cost: [200, 130, 6], pop: 8, time: 30, r: 20, need: 'lab' };
+  // 마지막 단계. 최종 변신 뒤 DEEP 연구를 마치면 온과 연구소는 로봇을 만들고, 버그호드는 흙에서 거대 생물을 캔다
+  const DEEP = { cost: [140, 100], time: { brood: 80, on: 34, dawn: 30 }, name: { brood: '타이탄 발굴', on: '피지컬 AI', dawn: '피지컬 AI' }, text: { brood: '롤러가 흙에서 거대 생물을 캡니다', on: '모이면 강해지는 로봇을 만듭니다', dawn: '저마다 기술이 다른 로봇을 만듭니다' } };
+  const SWARM = { near: 130, step: .05, max: 6 }; // 온의 로봇은 옆의 로봇 하나마다 힘이 세지고, 같은 적을 치고, 함께 움직인다
   const bot = (name, o) => ({ name, deep: true, robot: true, ...o });
   Object.assign(FACTIONS.on.units, {
-    fg: bot('피규어', { text: '군집. 둘씩 나와 전기 창을 함께 쏨', swarm: true, count: 2, hp: 215, spd: 62, dmg: 23, range: 95, cd: 1.1, cost: [180, 90, 2], pop: 6, time: 28, r: 12 }),
-    op: bot('옵티머스', { text: '군집. 둘씩 나와 맨 앞에서 밀어붙임', swarm: true, count: 2, hp: 335, spd: 62, dmg: 32, range: 20, cd: 1.1, cost: [190, 80, 2], pop: 6, time: 28, r: 13 }),
-    ut: bot('유니트리', { text: '군집. 셋씩 나오는 네발 로봇', swarm: true, count: 3, hp: 150, spd: 62, dmg: 19, range: 18, cd: .8, cost: [170, 60, 1], pop: 6, time: 25, r: 11 }),
-    at: bot('아틀라스', { text: '군집. 둘씩 나와 주변까지 내려침', swarm: true, count: 2, hp: 290, spd: 62, dmg: 42, range: 22, cd: 1.4, splash: 26, cost: [210, 110, 3], pop: 6, time: 30, r: 14 }),
+    fg: bot('피규어', { text: '팀 전투. 둘씩 나와 전기 창을 함께 쏨', swarm: true, count: 2, hp: 215, spd: 62, dmg: 23, range: 95, cd: 1.1, cost: [180, 90, 2], pop: 6, time: 28, r: 12 }),
+    op: bot('옵티머스', { text: '팀 전투. 둘씩 나와 맨 앞에서 싸움', swarm: true, count: 2, hp: 335, spd: 62, dmg: 32, range: 20, cd: 1.1, cost: [190, 80, 2], pop: 6, time: 28, r: 13 }),
+    ut: bot('유니트리', { text: '팀 전투. 셋씩 나오는 네발 로봇', swarm: true, count: 3, hp: 150, spd: 62, dmg: 19, range: 18, cd: .8, cost: [170, 60, 1], pop: 6, time: 25, r: 11 }),
+    at: bot('아틀라스', { text: '팀 전투. 둘씩 나와 주변까지 내려침', swarm: true, count: 2, hp: 290, spd: 62, dmg: 42, range: 22, cd: 1.4, splash: 26, cost: [210, 110, 3], pop: 6, time: 30, r: 14 }),
   });
   // hunt: 스스로 고르는 사냥감. weak=가장 약한 적, big=가장 큰 적, 없으면 가까운 적
   Object.assign(FACTIONS.dawn.units, {
-    fg: bot('피규어', { text: '기술: 전기 웨이브. 둘레의 적을 감전시켜 멈춤', skill: 'shock', hp: 370, spd: 62, dmg: 33, range: 110, cd: 1.2, jam: 1.6, cost: [170, 90, 2], pop: 5, time: 26, r: 14 }),
-    op: bot('옵티머스', { text: '기술: 실드. 자신과 둘레 아군의 피해를 줄임', skill: 'shield', hp: 620, spd: 56, dmg: 34, range: 20, cd: 1.1, cost: [180, 80, 2], pop: 5, time: 26, r: 15 }),
-    ut: bot('유니트리', { text: '기술: 섬광 돌진. 약한 적을 스스로 찾아 덮쳐 멈춤', skill: 'flash', hunt: 'weak', hp: 300, spd: 98, dmg: 30, range: 18, cd: .8, cost: [150, 60, 1], pop: 4, time: 22, r: 13 }),
-    at: bot('아틀라스', { text: '기술: 레이저. 한 줄로 선 적을 꿰뚫음. 가장 큰 적을 노림', skill: 'laser', hunt: 'big', hp: 480, spd: 58, dmg: 54, range: 26, cd: 1.3, cost: [200, 110, 3], pop: 5, time: 28, r: 16 }),
+    fg: bot('피규어', { text: '기술: 전기 웨이브. 주변의 적을 감전시켜 못 움직이게 함', skill: 'shock', hp: 370, spd: 62, dmg: 33, range: 110, cd: 1.2, jam: 1.6, cost: [170, 90, 2], pop: 5, time: 26, r: 14 }),
+    op: bot('옵티머스', { text: '기술: 실드. 자신과 주변 아군의 피해를 줄임', skill: 'shield', hp: 620, spd: 56, dmg: 34, range: 20, cd: 1.1, cost: [180, 80, 2], pop: 5, time: 26, r: 15 }),
+    ut: bot('유니트리', { text: '기술: 섬광 돌진. 약한 적을 스스로 찾아가 못 움직이게 함', skill: 'flash', hunt: 'weak', hp: 300, spd: 98, dmg: 30, range: 18, cd: .8, cost: [150, 60, 1], pop: 4, time: 22, r: 13 }),
+    at: bot('아틀라스', { text: '기술: 레이저. 한 줄로 선 적을 모두 맞힘. 가장 큰 적을 노림', skill: 'laser', hunt: 'big', hp: 480, spd: 58, dmg: 54, range: 26, cd: 1.3, cost: [200, 110, 3], pop: 5, time: 28, r: 16 }),
   });
   // 공중 부대. van은 싸우지 못하지만 지상 부대를 VAN.seats기까지 태워 벽을 넘는다
   const VAN = { seats: 5, reach: 46, call: 170 };
   const wing = (jet, van) => ({ jet: { fly: true, pop: 2, time: 18, r: 10, cd: 1, need: 'lab', ...jet }, van: { fly: true, pop: 2, time: 16, r: 15, dmg: 0, range: 0, cd: 1, text: '지상 부대 다섯을 태워 벽을 넘음', ...van } });
-  Object.assign(FACTIONS.brood.units, wing({ name: '가시때까치', text: '빠르게 덮치는 공격 새', hp: 74, spd: 108, dmg: 11, range: 45, cd: .9, cost: [80, 35] }, { name: '보따리황새', hp: 170, spd: 96, cost: [90, 30] }));
-  Object.assign(FACTIONS.on.units, wing({ name: '쐐기 드론', text: '세모꼴로 나는 공격 드론', hp: 84, spd: 100, dmg: 11.5, range: 75, cost: [85, 40] }, { name: '요람 드론', hp: 170, spd: 90, cost: [95, 35] }));
-  Object.assign(FACTIONS.dawn.units, wing({ name: '불침번 드론', text: '맞은 적을 느리게 하는 공격 드론', hp: 88, spd: 98, dmg: 13, range: 85, cd: 1.1, jam: 1.2, cost: [85, 40] }, { name: '택배 드론', hp: 170, spd: 90, cost: [95, 35] }));
+  Object.assign(FACTIONS.brood.units, wing({ name: '다이브버드', text: '빠르게 내려와 쪼는 공격 새', hp: 74, spd: 108, dmg: 11, range: 45, cd: .9, cost: [80, 35] }, { name: '캐리버드', hp: 170, spd: 96, cost: [90, 30] }));
+  Object.assign(FACTIONS.on.units, wing({ name: '애로우 드론', text: '세모꼴로 나는 공격 드론', hp: 84, spd: 100, dmg: 11.5, range: 75, cost: [85, 40] }, { name: '리프트 드론', hp: 170, spd: 90, cost: [95, 35] }));
+  Object.assign(FACTIONS.dawn.units, wing({ name: '재머 드론', text: '맞은 적을 느리게 하는 공격 드론', hp: 88, spd: 98, dmg: 13, range: 85, cd: 1.1, jam: 1.2, cost: [85, 40] }, { name: '딜리버리 드론', hp: 170, spd: 90, cost: [95, 35] }));
   // 최후의 무기. DEEP 뒤의 마지막 연구가 연다. 준비는 모두에게 보이고, 끝나면 물결이 퍼지며 닿은 적 유닛이 모두 내 것이 된다
-  const LAST = { cost: [200, 180, 2], time: { brood: 45, on: 40, dawn: 40 }, name: { brood: '균사 포위망', on: '병렬 연결 규약', dawn: '스타쉽 계획' }, text: { brood: '거대 생물 셋이 적을 에워싸 빼앗습니다', on: '모든 건물을 이어 적의 모든 유닛을 해킹합니다', dawn: '스타링크를 쏘아 적의 모든 유닛을 데려옵니다' } };
+  const LAST = { cost: [200, 180, 2], time: { brood: 45, on: 40, dawn: 40 }, name: { brood: '마인드 링', on: '병렬 연결 기술', dawn: '스타쉽 계획' }, text: { brood: '거대 생물 셋이 적을 둘러싸 우리 편으로 만듭니다', on: '모든 건물을 연결해 적의 모든 유닛을 해킹합니다', dawn: '스타링크를 쏘아 적의 모든 유닛을 데려옵니다' } };
   const ARMS = {
     star: { fuel: 45, again: 240, lift: 3 }, // 발사대가 연료를 채우는 시간(초), 다시 채우는 시간, 뜨는 시간
     link: { name: '병렬 연결', cost: [220, 180, 3], time: 48, lost: .25, calm: 2, cool: 240 }, // 건물이 맞으면 calm초 멈추고, 하나를 잃으면 lost만큼 끊어진다
-    ring: { name: '균사 포위', cost: [100, 80], need: 3, r: 190, hold: 7, cool: 100 },
+    ring: { name: '마인드 링', cost: [100, 80], need: 3, r: 190, hold: 7, cool: 100 },
     wave: { star: 170, link: 300, ring: 150 }, // 물결이 퍼지는 속도
   };
   FACTIONS.dawn.blds.pad = { name: '스타쉽 발사대', hp: 750, r: 34, cost: [250, 200, 4], time: 45, need: 'lab', last: true };
@@ -159,33 +159,33 @@
   const titan = (name, o) => ({ name, deep: true, titan: true, pop: 8, ...o });
   // 지능이 태어나면 저마다 hunt대로 사냥감을 고르고 mind 기술을 스스로 쓴다
   const TITANS = {
-    golem: titan('골렘', { mind: 'wall', wit: '돌 방벽으로 곁의 아군을 지킴', text: '바위 몸이 피해를 줄이고 땅을 내려침', hp: 900, armor: .75, spd: 42, dmg: 44, range: 22, cd: 1.5, splash: 34, devour: .2, eat: 1, cost: [290, 170], time: 48, r: 21 }),
-    enkidu: titan('엔키두', { mind: 'call', hunt: 'weak', wit: '약한 적을 노리고 톡톡이를 불러 모음', text: '들짐승의 벗. 곁의 아군 공격 속도 +20%', hp: 610, spd: 74, dmg: 37, range: 20, cd: .9, aura: 120, devour: .3, eat: 1.5, cost: [280, 180], time: 46, r: 17 }),
-    troll: titan('트롤', { mind: 'hurl', hunt: 'weak', wit: '약한 적을 골라 바위를 던져 멈춤', text: '상처가 저절로 아묾', hp: 720, spd: 56, dmg: 47, range: 22, cd: 1.2, regen: 12, devour: .25, eat: 1.5, cost: [280, 170], time: 46, r: 19 }),
-    typhon: titan('티폰', { mind: 'storm', hunt: 'big', wit: '큰 적을 노리고 둘레를 감전시킴', text: '뱀의 머리마다 번개를 뿜어 멀리서 여섯을 침', hp: 640, spd: 48, dmg: 31, range: 135, cd: 1.5, chain: 5, devour: .2, eat: 1.5, cost: [310, 220], time: 52, r: 20 }),
-    wurm: titan('웨어웜', { hunt: 'big', wit: '가장 큰 적의 발밑으로 솟아오름', text: '가장 많이 먹음. 기술: 땅속 습격', skill: 'burrow', hp: 780, spd: 60, dmg: 54, range: 24, cd: 1.4, splash: 24, devour: .5, eat: 3, cost: [310, 200], time: 50, r: 20 }),
+    golem: titan('골렘', { mind: 'wall', wit: '돌 방벽으로 옆의 아군을 지킴', text: '바위 몸이 피해를 줄이고 땅을 내려침', hp: 900, armor: .75, spd: 42, dmg: 44, range: 22, cd: 1.5, splash: 34, devour: .2, eat: 1, cost: [290, 170], time: 48, r: 21 }),
+    enkidu: titan('엔키두', { mind: 'call', hunt: 'weak', wit: '약한 적을 노리고 미니버그를 불러 모음', text: '동물들의 친구. 옆의 아군 공격 속도 +20%', hp: 610, spd: 74, dmg: 37, range: 20, cd: .9, aura: 120, devour: .3, eat: 1.5, cost: [280, 180], time: 46, r: 17 }),
+    troll: titan('트롤', { mind: 'hurl', hunt: 'weak', wit: '약한 적에게 바위를 던져 못 움직이게 함', text: '체력이 저절로 회복됨', hp: 720, spd: 56, dmg: 47, range: 22, cd: 1.2, regen: 12, devour: .25, eat: 1.5, cost: [280, 170], time: 46, r: 19 }),
+    typhon: titan('티폰', { mind: 'storm', hunt: 'big', wit: '큰 적을 노리고 주변을 감전시킴', text: '뱀 머리 여섯이 번개를 쏨. 멀리서 여섯을 공격', hp: 640, spd: 48, dmg: 31, range: 135, cd: 1.5, chain: 5, devour: .2, eat: 1.5, cost: [310, 220], time: 52, r: 20 }),
+    wurm: titan('웨어웜', { hunt: 'big', wit: '가장 큰 적의 발밑에서 튀어나옴', text: '가장 많이 먹음. 기술: 땅속 습격', skill: 'burrow', hp: 780, spd: 60, dmg: 54, range: 24, cd: 1.4, splash: 24, devour: .5, eat: 3, cost: [310, 200], time: 50, r: 20 }),
   };
   Object.assign(FACTIONS.brood.units, TITANS);
   for (const [k, u] of Object.entries(TITANS)) FACTIONS.brood.blds[k] = { name: u.name + ' 흙무덤', hp: 320, r: 24, cost: u.cost, time: u.time, titan: true };
-  const MIND = { flee: .35, back: .8, wait: 30, heal: 22, near: 75, calm: 2, web: .1, webs: 5, dig: 1.5 }; // 지능: 다치면 균사망 건물로 물러나 아물고 돌아온다. web: 먹은 자리 하나마다 지능 탄생이 빨라지는 몫, dig: 지능이 함께 팔 때 캐는 속도
+  const MIND = { flee: .35, back: .8, wait: 30, heal: 22, near: 75, calm: 2, web: .1, webs: 5, dig: 1.5 }; // 지능: 다치면 균사 네트워크 건물로 물러나 아물고 돌아온다. web: 먹은 자리 하나마다 지능 탄생이 빨라지는 몫, dig: 지능이 함께 팔 때 캐는 속도
   // 장벽. 입구에만 세우고, 내 부대는 지나가지만 적의 지상 부대는 부숴야 지나간다
-  const WALL = { hp: 650, r: 40, cost: [60, 0], time: 13, need: 'forge', wall: true }, WALL_NAME = { brood: '균사 장벽', on: '방화벽', dawn: '차단문' };
+  const WALL = { hp: 650, r: 40, cost: [60, 0], time: 13, need: 'forge', wall: true }, WALL_NAME = { brood: '머쉬룸 월', on: '방화벽', dawn: '차단문' };
   for (const [k, F] of Object.entries(FACTIONS)) F.blds.wall = { name: WALL_NAME[k], ...WALL };
   const ROBOTS = ['fg', 'op', 'ut', 'at'];
   const TECH = { 1: { cost: [75, 40], time: 18 }, 2: { cost: [90, 50], time: 20 }, 3: { cost: [140, 90], time: 30 } };
-  // 문을 여는 공개 프로젝트. 온과 연구소는 최종 변신, 우글떼는 지능. 적이 연구 건물 곁에 있으면 멈추고, 건물을 잃으면 마지막 단계(1/3)로 돌아간다
+  // 문을 여는 공개 프로젝트. 온과 연구소는 최종 변신, 버그호드는 지능. 적이 연구 건물 옆에 있으면 멈추고, 건물을 잃으면 마지막 단계(1/3)로 돌아간다
   const PROJECT = {
-    rsi: { f: 'on', done: 'rsi', name: '재귀적 자기 개선', note: '모델 한계 해제, 최종 변신 개방', cost: [100, 60], time: 26 },
-    seal: { f: 'dawn', done: 'sealed', name: '정렬 봉인', note: '모델의 자기 개선 차단, 최종 변신 개방', cost: [100, 60], time: 26 },
-    mind: { f: 'brood', done: 'mind', name: '지능 탄생', note: '거대 생물이 생각하고 사람의 말을 함', cost: [100, 60], time: 34 },
+    rsi: { f: 'on', done: 'rsi', name: 'RSI 자기 개선', note: '온이 더 강해지고 최종 변신이 열림', cost: [100, 60], time: 26 },
+    seal: { f: 'dawn', done: 'sealed', name: 'AI 봉인', note: '온의 RSI를 막고 최종 변신이 열림', cost: [100, 60], time: 26 },
+    mind: { f: 'brood', done: 'mind', name: '지능 탄생', note: '거대 생물이 똑똑해져 스스로 싸우고 말도 함', cost: [100, 60], time: 34 },
   };
-  const GUARD_R = 150, HEAT = { breed: 1.4, fury: 1.25, chill: .85 }; // RSI의 열기는 우글떼를 더 낳고 더 사납게 하고, 봉인으로 식은 서버는 굼뜨게 한다
+  const GUARD_R = 150, HEAT = { breed: 1.4, fury: 1.25, chill: .85 }; // RSI의 열기는 버그호드를 더 낳고 더 사납게 하고, 봉인으로 식은 서버는 굼뜨게 한다
   const SKILLS = {
-    leap: { name: '덮치기', cool: 14, foe: 170 }, lay: { name: '긴급 산란', cool: 26, foe: 260 }, sync: { name: '동기화', cool: 20, foe: 200 },
-    mend: { name: '자가 수복', cool: 20 }, hijack: { name: '권한 탈취', cool: 45, foe: 165, ai: 8, hold: 5 }, guard: { name: '방화벽 전개', cool: 18, foe: 170, cut: .6, last: 5 },
+    leap: { name: '점프 공격', cool: 14, foe: 170 }, lay: { name: '미니버그 낳기', cool: 26, foe: 260 }, sync: { name: '공격 가속', cool: 20, foe: 200 },
+    mend: { name: '긴급 수리', cool: 20 }, hijack: { name: '해킹', cool: 45, foe: 165, ai: 8, hold: 5 }, guard: { name: '방어막', cool: 18, foe: 170, cut: .6, last: 5 },
     shock: { name: '전기 웨이브', cool: 16, foe: 110, r: 105, dmg: 45, stun: 1.6 }, shield: { name: '실드', cool: 18, foe: 200, r: 110, last: 5 }, flash: { name: '섬광 돌진', cool: 11, foe: 230, dmg: 35, stun: 2 }, laser: { name: '레이저', cool: 15, foe: 210, len: 250, dmg: 85 },
     burrow: { name: '땅속 습격', cool: 18, foe: 300, r: 48, dmg: 45, stun: 1.2 },
-    wall: { name: '돌 방벽', cool: 18, foe: 170, r: 110, last: 5 }, call: { name: '들짐승 부르기', cool: 26, foe: 240 }, hurl: { name: '바위 던지기', cool: 14, foe: 210, dmg: 70, stun: 1.6 }, storm: { name: '폭풍', cool: 18, foe: 130, r: 110, dmg: 50, stun: 1.4 },
+    wall: { name: '돌 방벽', cool: 18, foe: 170, r: 110, last: 5 }, call: { name: '미니버그 부르기', cool: 26, foe: 240 }, hurl: { name: '바위 던지기', cool: 14, foe: 210, dmg: 70, stun: 1.6 }, storm: { name: '폭풍', cool: 18, foe: 130, r: 110, dmg: 50, stun: 1.4 },
   };
   const UPGRADE = { cost: [120, 100], time: 35, max: 3, step: .15 };
   const LEARN = { xp: 420, cap: 4, max: 8, step: .04, mate: .03, idle: 4 }, BROOD = { every: 34, max: 9 };
@@ -412,8 +412,8 @@ if (dist(n, home) >= 92) continue;
       if (PROJECT[key]) {
         if (PROJECT[key].f !== s.f) return '이 종족의 연구가 아닙니다';
         if (s[PROJECT[key].done]) return '이미 끝낸 연구입니다';
-        if (key === 'mind') return s.tech.has('deep') ? null : '깊은 흙을 먼저 연구해야 합니다';
-        if (key === 'rsi' && this.foes(side).some(o => o.sealed)) return '정렬 봉인에 막혔습니다. 적의 서버실을 모두 파괴하세요';
+        if (key === 'mind') return s.tech.has('deep') ? null : '타이탄 발굴을 먼저 연구해야 합니다';
+        if (key === 'rsi' && this.foes(side).some(o => o.sealed)) return 'AI 봉인에 막혔습니다. 적의 서버실을 모두 부수세요';
         return s.main && s.tech.has(s.main + '2') ? null : '주 계통 2단계를 먼저 연구해야 합니다';
       }
       if (key === 'up' ? s.up >= UPGRADE.max : s.tech.has(key)) return '이미 끝낸 연구입니다';
@@ -421,8 +421,8 @@ if (dist(n, home) >= 92) continue;
       if (key === 'last') return !s.tech.has('deep') ? DEEP.name[s.f] + ' 연구가 먼저입니다' : s.f === 'brood' && !s.mind ? '지능 탄생이 먼저입니다' : null;
       if (lvl > 1 && !s.tech.has(key[0] + (lvl - 1))) return '앞 단계를 먼저 연구해야 합니다';
       if (lvl === 3 && s.main !== key[0]) return `최종 변신은 먼저 고른 ${s.def.paths[s.main]}만 가능합니다`;
-      if (lvl === 3 && s.f === 'on' && !s.rsi) return '재귀적 자기 개선을 먼저 완주해야 합니다';
-      if (lvl === 3 && s.f === 'dawn' && !s.sealed) return '정렬 봉인을 먼저 완성해야 합니다';
+      if (lvl === 3 && s.f === 'on' && !s.rsi) return 'RSI 자기 개선을 먼저 끝내야 합니다';
+      if (lvl === 3 && s.f === 'dawn' && !s.sealed) return 'AI 봉인을 먼저 끝내야 합니다';
       return null;
     }
     research(b, key) {
@@ -496,7 +496,7 @@ if (dist(n, home) >= 92) continue;
           const a = Math.atan2(u.y - foe.y, u.x - foe.x), d = foe.r + u.r + 2;
           this.ev.push({ t: 'dash', x: u.x, y: u.y, tx: foe.x, ty: foe.y }); u.x = foe.x + Math.cos(a) * d; u.y = foe.y + Math.sin(a) * d;
           for (const n of this.ents) if (n.side !== u.side && dist(n, u) < 32 + n.r) this.hurt(u, n, 16);
-        } else { // 권한 탈취: AI에게는 더 오래 통한다
+        } else { // 해킹: AI에게는 더 오래 통한다
           const v = this.ents.filter(n => n.unit && n.side !== u.side && n.side === n.home && n.type !== 'worker' && n.def.pop < 5 && dist(n, u) < SKILLS[k].foe).sort((a, b) => (b.f === 'on') - (a.f === 'on') || b.hp - a.hp)[0];
           if (!v) continue;
           v.side = u.side; v.revert = this.time + (v.f === 'on' ? SKILLS.hijack.ai : SKILLS.hijack.hold); v.order = { t: 'idle' }; v.foe = null;
@@ -516,7 +516,7 @@ if (dist(n, home) >= 92) continue;
     }
     build(u, type, x, y) {
       const def = this.sides[u.side].def.blds[type], why = def.titan ? this.digs(u.side, type) : this.unfit(u.side, type); if (why) return why;
-      if (def.need && !this.has(u.side, def.need)) return this.sides[u.side].def.blds[def.need].name + '이(가) 필요합니다';
+      if (def.need && !this.has(u.side, def.need)) return this.sides[u.side].def.blds[def.need].name + ' 건물이 먼저 필요합니다';
       if (!this.canPay(u.side, def.cost)) return '자원이 부족합니다';
       if (!this.canPlace(u.side, type, x, y)) return def.wall ? '장벽은 비어 있는 입구에만 세울 수 있습니다' : '그곳에는 지을 수 없습니다';
       if (def.wall) ({ x, y } = this.gateNear(x, y));
@@ -527,11 +527,11 @@ if (dist(n, home) >= 92) continue;
     // ── 수송 ──
     seats(v) { return VAN.seats - (v.load ? v.load.length : 0); }
     boards(u, v) { return u.unit && !u.def.fly && u.side === v.side && u.home === v.side && !(u.end > 0); }
-    // 둘레의 지상 부대를 부른다. 싸울 수 있는 부대가 먼저
+    // 주변의 지상 부대를 부른다. 싸울 수 있는 부대가 먼저
     load(v) {
       let n = this.seats(v); if (!n) return '자리가 없습니다';
       const l = this.ents.filter(u => this.boards(u, v) && u.type !== 'worker' && u.order.t !== 'board' && dist(u, v) < VAN.call).sort((a, b) => dist(a, v) - dist(b, v)).slice(0, n);
-      if (!l.length) return '둘레에 태울 지상 부대가 없습니다'; v.order = { t: 'idle' };
+      if (!l.length) return '주변에 태울 지상 부대가 없습니다'; v.order = { t: 'idle' };
       for (const u of l) u.order = { t: 'board', id: v.id, till: this.time + 14 };
     }
     drop(v, x, y) { if (!v.load || !v.load.length) return '태운 부대가 없습니다'; v.order = { t: 'drop', x: Math.max(20, Math.min(this.w - 20, x)), y: Math.max(20, Math.min(this.h - 20, y)) }; }
@@ -548,8 +548,8 @@ if (dist(n, home) >= 92) continue;
     }
     surge(k, side, x, y, max = Math.hypot(this.w, this.h), wait = 0) { this.waves.push({ k, side, x, y, max, r: -wait * ARMS.wave[k] }); this.ev.push({ t: 'surge', k, side, x, y, max, v: ARMS.wave[k], wait }); this.tell(k + 'Done', side); }
     launch(b) { if (!(b.fuel >= 1)) return '아직 연료를 채우는 중입니다'; b.fuel = 0; b.flown = true; this.surge('star', b.side, b.x, b.y, undefined, ARMS.star.lift); }
-    // 온과 우글떼의 무기를 지금 쓸 수 없는 이유
-    idleArm(side, k) { const s = this.sides[side]; return !s.tech.has('last') ? LAST.name[s.f] + ' 연구 필요' : s[k] ? '이미 잇고 있습니다' : s.cool > this.time ? `${Math.ceil(s.cool - this.time)}초 뒤에 다시` : k === 'ring' && this.ringers(side).length < ARMS.ring.need ? `거대 생물 ${ARMS.ring.need}마리 필요` : null; }
+    // 온과 버그호드의 무기를 지금 쓸 수 없는 이유
+    idleArm(side, k) { const s = this.sides[side]; return !s.tech.has('last') ? LAST.name[s.f] + ' 연구 필요' : s[k] ? '이미 연결하고 있습니다' : s.cool > this.time ? `${Math.ceil(s.cool - this.time)}초 뒤에 다시` : k === 'ring' && this.ringers(side).length < ARMS.ring.need ? `거대 생물 ${ARMS.ring.need}마리 필요` : null; }
     ringers(side) { return this.ents.filter(u => u.unit && u.def.titan && u.side === side); }
     parallel(side) {
       const why = this.idleArm(side, 'link'); if (why) return why; if (!this.canPay(side, ARMS.link.cost)) return '자원이 부족합니다';
@@ -643,7 +643,7 @@ if (dist(n, home) >= 92) continue;
         for (const k in this.deals) if (this.deals[k] === i) delete this.deals[k];
       }
     }
-    // 우글떼는 전기를 쓰지 않는다. 해가 뜨면 태양광이 두 배가 된다
+    // 버그호드는 전기를 쓰지 않는다. 해가 뜨면 태양광이 두 배가 된다
     power(side) {
       if (this.sides[side].f === 'brood') return 0;
       return Math.min(GRID.max, this.sites.reduce((n, f) => n + (f.side === side ? (SITES[f.kind].power || 0) * (f.kind === 'sun' && this.time > GRID.sunrise ? GRID.sun : 1) : 0), 0));
@@ -660,7 +660,7 @@ if (dist(n, home) >= 92) continue;
         if (s.f === 'brood') { // 먹어치우기: 줄어드는 만큼 새끼가 나온다
           const was = Math.ceil(f.amt * d.eat.n); f.amt -= DT / GRID.meal * this.ents.reduce((n, e) => n + (e.def.eat && e.unit && e.side === f.side && dist(e, f) < d.zone ? e.def.eat : 0), 1);
           if (Math.ceil(f.amt * d.eat.n) < was && this.ents.filter(e => e.type === 'mite' && e.home === f.side).length < GRID.mites) this.spawnUnit(f.side, 'mite', f.x + (this.rand() - .5) * 30, f.y + f.r + 6);
-          if (f.amt <= 0) { s.eaten++; f.husk = f.side; for (const k of ['mineral', 'gas', 'chip']) s[k] += d.eat[k] || 0; this.ev.push({ t: 'done', side: f.side, name: d.name + ' 포식', x: f.x, y: f.y }); this.once(f.kind === 'nuke' ? 'eatNuke' : 'eaten', f.side); }
+          if (f.amt <= 0) { s.eaten++; f.husk = f.side; for (const k of ['mineral', 'gas', 'chip']) s[k] += d.eat[k] || 0; this.ev.push({ t: 'done', side: f.side, name: d.name + ' 먹기 완료', x: f.x, y: f.y }); this.once(f.kind === 'nuke' ? 'eatNuke' : 'eaten', f.side); }
         } else if (d.lasts) f.amt -= DT / d.lasts;
         if (f.amt <= 0) { f.side = f.by = null; f.hold = 0; f.dead = this.time + GRID.back; }
       }
@@ -670,7 +670,7 @@ if (dist(n, home) >= 92) continue;
         if (s.fed >= (own ? FAB.every : FAB.trade)) { s.fed = 0; s.chip++; }
       }
     }
-    // 한쪽 전투 부대만 곁에 있으면 점령지가 넘어간다
+    // 한쪽 전투 부대만 옆에 있으면 점령지가 넘어간다
     stepSite(f) {
       const near = [...this.sides.keys()].filter(s => this.ents.some(e => e.side === s && fights(e) && dist(e, f) < SITES[f.kind].zone));
       f.busy = near.length > 1;
@@ -726,7 +726,7 @@ if (dist(n, home) >= 92) continue;
       const s = this.sides[side], cap = s.rsi ? LEARN.max : LEARN.cap;
       s.xp = Math.min(s.xp, cap * LEARN.xp); // RSI 전에는 스스로 넘을 수 없는 한계
       const v = Math.floor(s.xp / LEARN.xp);
-      if (v > s.ver) { s.ver = v; this.ev.push({ t: 'done', side, name: `모델 v1.${v} 자가 개선`, x: 0, y: 0 }); }
+      if (v > s.ver) { s.ver = v; this.ev.push({ t: 'done', side, name: `모델 v1.${v}로 강해짐`, x: 0, y: 0 }); }
     }
     raging(e) { return !!e.def.rage && e.hp > 0 && e.hp <= e.max / 2 && !this.foes(e.home).some(o => o.sealed); }
     // 공격 속도 배율
@@ -763,7 +763,7 @@ if (dist(n, home) >= 92) continue;
       if (u.def.regen) u.hp = Math.min(u.max, u.hp + u.def.regen * DT);
       if (u.revert < this.time) { u.side = u.home; u.revert = undefined; u.order = { t: 'idle' }; u.foe = null; }
       const wise = u.def.titan && this.sides[u.home].mind, rest = wise && u.hp < u.max && !(u.hitAt > this.time - MIND.calm) && this.ents.some(b => b.bld && b.side === u.side && b.done && dist(b, u) < b.r + MIND.near);
-      if (rest) u.hp = Math.min(u.max, u.hp + MIND.heal * DT); // 균사망 곁에서는 상처가 메워진다
+      if (rest) u.hp = Math.min(u.max, u.hp + MIND.heal * DT); // 균사 네트워크 옆에서는 상처가 메워진다
       if (u.stun > this.time) return;
       if (o.t === 'heal') {
         const b = this.byId.get(o.id), there = !b || b.hp <= 0 || this.go(u, b.x, b.y, b.r + 40);
@@ -830,7 +830,7 @@ if (dist(n, home) >= 92) continue;
       if (t) u.foe = t.id;
       if (u.foe) this.cast([u]);
     }
-    // 군집: 곁의 로봇이 치는 적을 함께 치고, 하나가 떠나면 쉬던 로봇도 대형 그대로 따라간다
+    // 군집: 옆의 로봇이 치는 적을 함께 치고, 하나가 떠나면 쉬던 로봇도 대형 그대로 따라간다
     flock(u) {
       const kin = this.ents.filter(a => a !== u && a.def.swarm && a.side === u.side && dist(a, u) < SWARM.near); u.kin = kin.length;
       const t = kin.map(a => this.byId.get(a.foe)).find(t => t && t.hp > 0 && t.side !== u.side && dist(t, u) < 240), lead = kin.find(a => a.order.t === 'amove' && dist(a, a.order) > 90);

@@ -65,7 +65,7 @@ const Sound = (() => {
   }
   const keyOf = (f, u) => MOUTH[u] ? u : f + '/' + u;
   // 유닛이 말한다. 자막을 돌려준다
-  // mind: 지능을 얻은 우글떼. 녹음이 있는 거대 생물만 사람의 말을 한다
+  // mind: 지능을 얻은 버그호드. 녹음이 있는 거대 생물만 사람의 말을 한다
   function say(f, u, order, mind) {
     const key = keyOf(f, u), i = turn++ % 2, bug = f === 'brood' && BUG[u] && !(mind && window.VOICE?.[key]), text = bug ? CRY[u][i] : window.VOICE?.[key]?.[(order ? 2 : 0) + i][0];
     if (!text || (order && ac && ac.currentTime - (last.say ?? -9) < 1.6)) return null;

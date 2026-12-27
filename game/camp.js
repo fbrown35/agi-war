@@ -8,7 +8,7 @@
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); }, eul = w => josa(w, '을', '를'), iga = w => josa(w, '이', '가');
   const BLD = {
     core: '일꾼과 정찰 유닛을 만들고 자원을 받습니다. 하나 더 지으면 먼 자원도 캘 수 있습니다.', home: '유닛을 만들 수 있는 인구 한도가 늘어납니다.', forge: '전투 부대를 만들 수 있고, 연구 건물과 방어 건물, 장벽이 열립니다.',
-    lab: '큰 부대와 공격 유닛이 열리고, 부대의 몸과 기술을 바꾸는 연구를 할 수 있습니다.', tower: '다가오는 적을 스스로 공격합니다. 입구 안쪽에 둡니다.', wall: '적의 지상 부대는 부숴야 지나가고 내 부대는 그대로 지나갑니다.', pad: '연료가 차면 스타쉽을 쏩니다. 곁에 적이 있으면 연료가 멈춥니다.',
+    lab: '큰 부대와 공격 유닛이 열리고, 부대의 몸과 기술을 바꾸는 연구를 할 수 있습니다.', tower: '다가오는 적을 스스로 공격합니다. 입구 안쪽에 둡니다.', wall: '적의 지상 부대는 부숴야 지나가고 내 부대는 그대로 지나갑니다.', pad: '연료가 차면 스타쉽을 쏩니다. 옆에 적이 있으면 연료가 멈춥니다.',
   };
   const PLACE = ['core', 'home', 'forge', 'lab', 'tower', 'wall', 'pad'];
 
@@ -24,13 +24,13 @@
     train('기본', 'worker'); add('기본', 'gather', 'mineral', '미네랄 캐기', '파일은 미네랄입니다. 건물과 유닛에 모두 듭니다. 한 파일에서 셋까지 함께 캡니다.'); add('기본', 'gather', 'gas', '가스 캐기', '폴더는 가스입니다. 연구와 강한 유닛에 듭니다. 실전에서는 일꾼 셋을 보냅니다.');
     build('기본', 'home'); train('기본', 'scout'); add('기본', 'explore', 'explore', '자동 정찰', '못 본 곳을 스스로 찾아다닙니다. 상대 건물은 한 번 보면 지도에 남습니다.', ['scout']);
     build('전투', 'forge'); train('전투', 'a', ['forge']); train('전투', 'b', ['forge']); add('전투', 'fight', 'fight', '공격하며 이동', '가다가 만나는 적과 싸웁니다. 공격할 때는 늘 이것을 씁니다. 그냥 오른쪽 클릭은 싸우지 않고 이동만 합니다.', ['a']);
-    add('전투', 'take', 'take', f === 'brood' ? '발전소 먹기' : '발전소 차지하기', f === 'brood' ? '먹은 자리마다 자원과 톡톡이가 생기고 지능 연구가 빨라집니다.' : '전기가 들어와 생산과 연구가 빨라집니다.', ['a']);
+    add('전투', 'take', 'take', f === 'brood' ? '발전소 먹기' : '발전소 차지하기', f === 'brood' ? '먹은 자리마다 자원과 미니버그가 생기고 지능 연구가 빨라집니다.' : '전기가 들어와 생산과 연구가 빨라집니다.', ['a']);
     build('전투', 'tower', ['forge']); build('전투', 'wall', ['forge']); build('전투', 'lab', ['forge']); train('전투', 'c', ['forge', 'lab']); build('전투', 'core');
     const use = (p, need) => skill('변신', F.tech[p + 2].skill, F.tech[p + 1].type, 'use' + p + 2, [p + 2, F.tech[p + 1].type, ...need]);
     tech('변신', P + 1, ['lab']); tech('변신', P + 2, [P + 1]); use(P, []); add('변신', 'research', 'up', F.up, `모든 무기의 공격력이 ${UPGRADE.step * 100}% 오릅니다. ${UPGRADE.max}번까지 할 수 있습니다.`, ['lab']);
-    if (f !== 'brood') add('변신', 'research', PROJ[f], PROJECT[PROJ[f]].name, `${PROJECT[PROJ[f]].note}. 실전에서는 적이 연구 건물 곁에 오면 멈춥니다.`, [P + 2]);
+    if (f !== 'brood') add('변신', 'research', PROJ[f], PROJECT[PROJ[f]].name, `${PROJECT[PROJ[f]].note}. 실전에서는 적이 연구 건물 옆에 오면 멈춥니다.`, [P + 2]);
     tech('변신', P + 3, f === 'brood' ? [P + 2] : [PROJ[f]]); tech('변신', O + 1, ['lab']); tech('변신', O + 2, [O + 1]); use(O, []);
-    train('하늘', 'jet', ['forge', 'lab']); train('하늘', 'van', ['forge']); add('하늘', 'load', 'load', '부대 태우기', `둘레의 지상 부대를 ${VAN.seats}기까지 태웁니다. 부대를 고르고 수송 유닛을 오른쪽 클릭해도 탑니다.`, ['van']); add('하늘', 'drop', 'drop', '벽 너머에 내리기', '바위와 강, 장벽을 넘어 상대의 뒤를 칩니다. 떨어지면 탄 부대도 함께 잃습니다.', ['van']);
+    train('하늘', 'jet', ['forge', 'lab']); train('하늘', 'van', ['forge']); add('하늘', 'load', 'load', '부대 태우기', `주변의 지상 부대를 ${VAN.seats}기까지 태웁니다. 부대를 고르고 수송 유닛을 오른쪽 클릭해도 탑니다.`, ['van']); add('하늘', 'drop', 'drop', '벽 너머에 내리기', '바위와 강, 장벽을 넘어 상대의 뒤를 칩니다. 떨어지면 탄 부대도 함께 잃습니다.', ['van']);
     for (const k in elite(f)) train(f === 'brood' ? '오염을 먹는 것들' : '칩', k, ['forge']); out.filter(l => CHIP[l.id]).forEach(l => l.gain += ' 실전에서는 두 회사까지만 계약할 수 있습니다.');
     if (U.grok) train('칩', 'grok', ['forge', 'lab', PROJ[f]]);
     add('마지막 부대', 'research', 'deep', `${DEEP.name[f]} 연구`, DEEP.text[f] + '.', [P + 3]);
@@ -176,14 +176,14 @@
           const u = ui.sel.find(e => e.side === 0 && e.type === l.type); if (mode) return back(); if (!u) return grab(l.type);
           if (u.sk > g.time) return { wait: true, text: '기술이 다시 준비되는 중입니다' };
           const t = this.foes.filter(e => e.side).sort((a, b) => dist(a, u) - dist(b, u))[0], foe = SKILLS[l.skill].foe, d = t ? dist(t, u) : 0;
-          if (foe && t && d - t.r > foe * .8) return u.order.t === 'move' ? { wait: true, text: '표적 곁으로 가는 중입니다' } : { at: { x: t.x + (u.x - t.x) / d * 50, y: t.y + (u.y - t.y) / d * 50 }, btn: 'right', text: '표적 바로 앞을 오른쪽 클릭해 다가갑니다' };
+          if (foe && t && d - t.r > foe * .8) return u.order.t === 'move' ? { wait: true, text: '표적 옆으로 가는 중입니다' } : { at: { x: t.x + (u.x - t.x) / d * 50, y: t.y + (u.y - t.y) / d * 50 }, btn: 'right', text: '표적 바로 앞을 오른쪽 클릭해 다가갑니다' };
           return key('D', `${eul(SKILLS[l.skill].name)} 씁니다`);
         }
-        case 'load': return wrong() || (own().some(u => u.unit && u.order.t === 'board') ? { wait: true, text: '부대가 타는 중입니다' } : !picked('van') ? grab('van') : key('E', '둘레의 부대를 태웁니다'));
+        case 'load': return wrong() || (own().some(u => u.unit && u.order.t === 'board') ? { wait: true, text: '부대가 타는 중입니다' } : !picked('van') ? grab('van') : key('E', '주변의 부대를 태웁니다'));
         case 'drop': return own('van').some(v => v.order.t === 'drop') ? { wait: true, text: '강을 넘어가는 중입니다' } : mode && mode.drop ? { at: this.across, btn: 'left', text: '강 너머 빛나는 곳을 클릭합니다' } : wrong() || (!ui.sel.some(v => v.type === 'van' && v.load && v.load.length) ? grab('van') : key('R', '내릴 곳을 고릅니다'));
         case 'star': { const p = own('pad')[0]; return g.waves.length || p && p.flown ? { wait: true, text: '스타링크가 퍼지는 중입니다' } : wrong() || (!picked('pad') ? grab('pad') : p.fuel >= 1 ? key('R', '스타쉽을 쏩니다') : { wait: true, text: `연료를 채우는 중입니다 ${(p.fuel || 0) * 100 | 0}%` }); }
         case 'link': return this.me.link || g.waves.length ? { wait: true, text: '건물을 잇는 중입니다' } : this.me.cool > g.time ? { wait: true, text: '다시 준비되는 중입니다' } : wrong() || (!picked('core') ? grab('core', 'V') : key('E', '모든 건물을 잇습니다'));
-        default: { const T = ui.sel.some(u => u.side === 0 && u.unit && u.def.titan); return this.me.ring || g.waves.length ? { wait: true, text: '둘러싸고 버티는 중입니다' } : mode && mode.ring ? { at: this.field, btn: 'left', text: '적 한가운데를 클릭합니다' } : wrong() || (!T ? grab('golem') : key('E', '균사 포위를 고릅니다')); }
+        default: { const T = ui.sel.some(u => u.side === 0 && u.unit && u.def.titan); return this.me.ring || g.waves.length ? { wait: true, text: '둘러싸고 버티는 중입니다' } : mode && mode.ring ? { at: this.field, btn: 'left', text: '적 한가운데를 클릭합니다' } : wrong() || (!T ? grab('golem') : key('E', '마인드 링을 고릅니다')); }
       }
     }
     // 고른 것이 무엇을 하고, 무엇을 만들고 열 수 있는지
@@ -199,7 +199,7 @@
       else if (e.type === 'pad') { head = '할 수 있는 것'; rows = [{ id: 'star', name: '스타쉽 발사', text: LAST.text.dawn }]; }
       else if (e.type === 'worker') { head = '지을 수 있는 것'; rows = PLACE.filter(b => D.blds[b]).map(bld); if (f === 'brood') rows.push(...Object.keys(TITANS).map(unit)); }
       else if (e.type === 'scout') { head = '할 수 있는 것'; rows = [{ id: 'explore', name: '자동 정찰', text: '못 본 곳을 스스로 밝힘' }]; }
-      else if (e.type === 'van') { head = '할 수 있는 것'; rows = [{ id: 'load', name: '태우기', text: '둘레의 지상 부대를 부름' }, { id: 'drop', name: '내리기', text: '벽 너머에 내려놓음' }]; }
+      else if (e.type === 'van') { head = '할 수 있는 것'; rows = [{ id: 'load', name: '태우기', text: '주변의 지상 부대를 부름' }, { id: 'drop', name: '내리기', text: '벽 너머에 내려놓음' }]; }
       else if (e.unit) {
         head = '더 강해지는 길'; rows = Object.keys(D.tech).filter(k => e.f === f && (D.tech[k].type === e.type || D.tech[k[0] + 1].type === e.type && k[1] === '2') && (k[1] !== '3' || k[0] === this.path)).map(tech);
         const id = 'use' + e.type, l = this.list[this.at(id)]; if (l) rows.push({ id, name: SKILLS[l.skill].name, text: 'D로 쓰는 기술', lock: e.def.mind && !this.me.mind ? '지능 탄생 필요' : null }); if (e.def.titan) rows.push({ id: 'ring', name: ARMS.ring.name, text: LAST.text.brood, lock: this.has('last') ? null : LAST.name.brood + ' 필요' });

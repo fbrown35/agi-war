@@ -16,7 +16,7 @@ if (!only || only === 'rules') { // 명령 규칙
   assert.equal(g.build(w, 'forge', 1100, 700), undefined);
   for (let i = 0; i < 30 * 60; i++) g.step();
   const forge = g.own(0, 'forge')[0]; assert(forge && forge.done, '건설 완료');
-  assert(g.train(forge, 'c'), '번데기꽃 없이 장수뿔 불가');
+  assert(g.train(forge, 'c'), '코쿤랩 없이 빅혼 불가');
   assert.equal(g.train(forge, 'a'), undefined);
   for (let i = 0; i < 30 * 16; i++) g.step();
   assert.equal(g.own(0, 'a').length, 2, '한 번에 둘');
@@ -26,12 +26,12 @@ if (!only || only === 'rules') { // 명령 규칙
   s.mineral = s.gas = 2000;
   assert(g.research(lab, 'A2'), '1단계 없이 2단계 불가');
   assert(!g.research(lab, 'A1')); assert(g.research(lab, 'B1'), '한 번에 하나'); run(27);
-  assert(g.own(0, 'a').every(u => u.def.name === '낫사마귀' && u.max === FACTIONS.brood.tech.A1.form.hp), '기존 부대도 변신');
+  assert(g.own(0, 'a').every(u => u.def.name === '슬래셔' && u.max === FACTIONS.brood.tech.A1.form.hp), '기존 부대도 변신');
   assert.equal(g.skillOf(g.own(0, 'a')[0]), null);
   for (const k of ['A2', 'B1', 'B2']) { assert(!g.research(lab, k)); run(29); }
   assert.equal(g.skillOf(g.own(0, 'a')[0]), 'leap');
   assert(g.research(lab, 'B3'), '주 계통이 아니면 최종 변신 불가'); assert(!g.research(lab, 'A3')); run(41);
-  assert.equal(s.def.units.c.name, '산등딱지'); assert.equal(FACTIONS.brood.units.c.name, '장수뿔', '원본 정의는 그대로');
+  assert.equal(s.def.units.c.name, '아머혼'); assert.equal(FACTIONS.brood.units.c.name, '빅혼', '원본 정의는 그대로');
   // RSI와 봉인
   const r = new Game({ w: 1728, h: 940, factions: ['on', 'dawn'], auto: [false, false] }), [O, D] = r.sides;
   const go = t => { for (let i = 0; i < 30 * t; i++) { for (const x of r.sides) x.mineral = x.gas = 2000; r.step(); } };
@@ -41,7 +41,7 @@ if (!only || only === 'rules') { // 명령 규칙
   O.xp = 1e6; r.improve(0); assert.equal(O.ver, LEARN.cap, 'RSI 전에는 한계가 있다');
   assert(r.research(ol, 'A3') && r.research(dl, 'A3'), 'RSI·봉인 전에는 최종 변신 불가'); assert(r.research(ol, 'seal'));
   assert(!r.research(ol, 'rsi')); go(T('rsi') * .4); assert(O.ckpt > .3 && O.ckpt < .4);
-  const spy = r.spawnUnit(1, 'worker', 640, 260), q0 = ol.qt; spy.order = { t: 'move', x: 640, y: 260 }; go(3); assert(ol.qt - q0 < .1 && ol.stalled, '적이 곁에 있으면 멈춤');
+  const spy = r.spawnUnit(1, 'worker', 640, 260), q0 = ol.qt; spy.order = { t: 'move', x: 640, y: 260 }; go(3); assert(ol.qt - q0 < .1 && ol.stalled, '적이 옆에 있으면 멈춤');
   spy.hp = 0; go(T('rsi') * .7); assert(O.rsi && !r.locked(0, 'A3')); O.xp = 1e6; r.improve(0); assert.equal(O.ver, LEARN.max);
   assert(!r.research(ol, 'A3')); assert(!r.research(dl, 'seal')); ol.qt = -99; r.ev.length = 0; go(T('seal') + 1);
   assert(D.sealed && !O.rsi && O.ver === LEARN.cap && !ol.queue.length && r.ev.some(e => e.k === 'rollback'), '봉인은 RSI를 되돌린다'); assert(r.locked(0, 'rsi') && r.locked(0, 'A3') && !r.locked(1, 'A3'));
@@ -69,19 +69,19 @@ if (!only || only === 'rules') { // 명령 규칙
   assert.equal(c.barred(0, 'grok'), 'RSI 1단계 필요'); X.ckpt = 1 / 3; f0.queue = []; assert(!c.train(f0, 'grok')); assert.equal(c.barred(0, 'grok'), '하나만 가능');
   pass(31); const gk = c.own(0, 'grok')[0]; assert(gk);
   const calm = c.rate(gk); c.hurt(f1, gk, 400); assert(c.rate(gk) > calm * 1.5 && c.ev.some(e => e.k === 'rage'), '폭주'); c.finish(1, 'seal'); assert.equal(c.rate(gk), calm, '봉인되면 폭주하지 못한다'); assert.equal(c.barred(0, 'grok'), 'RSI 1단계 필요');
-  // 우글떼는 회사와 계약하지 않고 오염을 먹는 생명체를 키운다
+  // 버그호드는 회사와 계약하지 않고 오염을 먹는 생명체를 키운다
   { const b = new Game({ w: 1728, h: 940, items: icons(12), factions: ['brood', 'on'], auto: [false, false] }), f = b.spawnBld(0, 'forge', 500, 200, true), X = b.sides[0], E = Object.keys(EATERS); X.mineral = X.gas = X.chip = 9000; for (const x of [600, 690, 780]) b.spawnBld(0, 'home', x, 60, true);
     assert(E.every(k => FACTIONS.brood.units[k] && !FACTIONS.on.units[k]) && Object.keys(CHIP).every(k => !FACTIONS.brood.units[k])); for (const k of E) assert(!b.train(f, k), k); assert.deepEqual(b.deals, {}); assert.equal(b.ev.filter(e => E.includes(e.k)).length, 5, '처음 태어날 때 이야기');
     const nuke = b.sites.find(s => s.kind === 'nuke'), m = b.spawnUnit(0, 'bm', nuke.x + 60, nuke.y), far = { def: {}, side: 1, x: m.x + 150, y: m.y, hp: 1 }, hit = src => { m.hp = 200; b.hurt(src, m, 100); return 200 - m.hp; };
-    assert.equal(hit(far), 70, '멀리서 쏜 공격은 덜 아프다'); assert.equal(hit({ ...far, x: m.x + 20 }), 100); m.hp = 50; for (let i = 0; i < 60; i++) b.step(); assert(m.hp > 70, '원전 곁에서 아문다'); }
+    assert.equal(hit(far), 70, '멀리서 쏜 공격은 덜 아프다'); assert.equal(hit({ ...far, x: m.x + 20 }), 100); m.hp = 50; for (let i = 0; i < 60; i++) b.step(); assert(m.hp > 70, '원전 옆에서 아문다'); }
   // 전기와 포식
   const e = new Game({ w: 1728, h: 940, items: icons(12), factions: ['brood', 'on'], auto: [false, false] }), go2 = t => { for (let i = 0; i < 30 * t; i++) e.step(); }, at = k => e.sites.find(f => f.kind === k), [B, N] = e.sides;
-  const eater = e.spawnUnit(0, 'a', at('nuke').x, at('nuke').y), gas0 = B.gas; go2(5.2); assert.equal(at('nuke').side, 0); assert.equal(e.power(0), 0, '우글떼는 전기를 쓰지 않는다');
+  const eater = e.spawnUnit(0, 'a', at('nuke').x, at('nuke').y), gas0 = B.gas; go2(5.2); assert.equal(at('nuke').side, 0); assert.equal(e.power(0), 0, '버그호드는 전기를 쓰지 않는다');
   go2(12.5); assert(at('nuke').dead && B.eaten === 1 && B.gas === gas0 + 40); assert.equal(e.own(0, 'mite').length, SITES.nuke.eat.n, '먹은 만큼 태어난다');
   e.own(0, 'mite').forEach(m => m.hp = 0); eater.hp = 0; go2(GRID.back + 1); assert(!at('nuke').dead && at('nuke').amt === 1, '시간이 지나면 다시 돈다');
   at('nuke').side = at('oil').side = at('sun').side = 1; assert.equal(e.power(1), 8); assert(e.grid(1) > 1); go2(GRID.sunrise - e.time + 1); assert.equal(e.power(1), 9, '해가 뜨면 태양광 두 배');
   go2(SITES.oil.lasts); assert(at('oil').dead || at('oil').side === null, '유전은 마른다');
-  // 권한 탈취: 넘어왔다가 돌아온다
+  // 해킹: 넘어왔다가 돌아온다
   const h = new Game({ w: 1728, h: 940, factions: ['dawn', 'on'], auto: [false, false] }), v = h.spawnUnit(1, 'a', 860, 300);
   h.learn(0, 'A1'); h.learn(0, 'A2'); const m = h.spawnUnit(0, 'b', 800, 300);
   assert(!h.cast([m])); assert.equal(v.side, 0); assert(h.cast([m]), '재사용 대기'); m.hp = 0;
@@ -96,12 +96,12 @@ if (!only || only === 'rules') { // 로봇과 거대 생물
     const foe = g.spawnUnit(1, 'a', 0, 0), hit = () => { foe.hp = foe.max = 999; Object.assign(foe, { x: pair[0].x + 25, y: pair[0].y }); pair[0].cd = 0; g.fight(pair[0], foe); return 999 - foe.hp; }; pair[0].kin = 0; const alone = hit(); pair[0].kin = 4; assert(Math.abs(hit() / alone - (1 + 4 * SWARM.step)) < 1e-6, '뭉칠수록 세진다'); foe.hp = 0;
     for (const u of pair) u.order = { t: 'idle' }; Object.assign(pair[0], { x: 900, y: 500 }); Object.assign(pair[1], { x: 940, y: 500 }); pair[0].order = { t: 'amove', x: 500, y: 500 }; run(9); assert(Math.abs(pair[1].x - pair[0].x) < 90 && pair[1].x < 600, '하나가 가면 함께 간다'); assert.equal(g.skillOf(pair[0]), null); }
   { const [g, run] = make(['dawn', 'on']); run(.1); const at = (u, x, side = 0) => { const e = g.spawnUnit(side, u, x, 300); e.scan = 9; return e; }, lay = (...xs) => xs.map(x => { const e = at('c', x, 1); e.hp = e.max = 900; e.def = { ...e.def, dmg: 0 }; return e; }), clear = () => { for (const e of g.ents) if (e.unit && e.type !== 'worker') e.hp = 0; run(.1); };
-    { const b = at('fg', 800), [n, far] = lay(860, 1100); assert(!g.cast([b])); assert(n.hp < 900 && n.stun > g.time && far.hp === 900, '전기 웨이브는 둘레만'); const x = n.x; n.order = { t: 'move', x: 1200, y: 300 }; run(1); assert(Math.abs(n.x - x) < 25, '감전되면 못 움직인다'); assert(g.cast([b]), '재사용 대기'); clear(); }
-    { const b = at('op', 800), pal = at('a', 860); lay(930); assert(!g.cast([b])); const h = pal.hp; g.hurt({ side: 1, def: {}, x: 0, y: 0 }, pal, 10); assert(Math.abs(h - pal.hp - 10 * SKILLS.guard.cut) < 1e-6, '실드는 곁의 아군도 지킨다'); clear(); }
+    { const b = at('fg', 800), [n, far] = lay(860, 1100); assert(!g.cast([b])); assert(n.hp < 900 && n.stun > g.time && far.hp === 900, '전기 웨이브는 주변만'); const x = n.x; n.order = { t: 'move', x: 1200, y: 300 }; run(1); assert(Math.abs(n.x - x) < 25, '감전되면 못 움직인다'); assert(g.cast([b]), '재사용 대기'); clear(); }
+    { const b = at('op', 800), pal = at('a', 860); lay(930); assert(!g.cast([b])); const h = pal.hp; g.hurt({ side: 1, def: {}, x: 0, y: 0 }, pal, 10); assert(Math.abs(h - pal.hp - 10 * SKILLS.guard.cut) < 1e-6, '실드는 옆의 아군도 지킨다'); clear(); }
     { const b = at('ut', 800), [near, weak] = lay(860, 980); weak.hp = 200; assert(!g.cast([b])); assert(weak.hp < 200 && near.hp === 900 && b.x > 900, '약한 적을 덮친다'); clear(); }
     { const b = at('at', 800), [p, q, off] = lay(870, 960, 900); off.y = 380; assert(!g.cast([b])); assert(p.hp < 900 && q.hp < 900 && off.hp === 900, '레이저는 한 줄을 꿰뚫는다'); clear(); }
     assert.equal(new Set(ROBOTS.map(u => FACTIONS.dawn.units[u].skill)).size, 4); }
-  { const [g, run] = make(['brood', 'on']), w = g.own(0, 'worker')[0]; for (const x of [600, 680]) g.spawnBld(0, 'home', x, 60, true); run(.1); assert(g.build(w, 'wurm', 900, 300), '깊은 흙 연구가 먼저'); ready(g, 0); g.learn(0, 'deep'); const hole = [900, 1000, 1100, 1200].flatMap(x => [300, 500, 700].map(y => ({ x, y }))).find(p => g.canPlace(0, 'wurm', p.x, p.y)); Object.assign(w, hole); assert(!g.build(w, 'wurm', hole.x, hole.y)); run(1);
+  { const [g, run] = make(['brood', 'on']), w = g.own(0, 'worker')[0]; for (const x of [600, 680]) g.spawnBld(0, 'home', x, 60, true); run(.1); assert(g.build(w, 'wurm', 900, 300), '타이탄 발굴 연구가 먼저'); ready(g, 0); g.learn(0, 'deep'); const hole = [900, 1000, 1100, 1200].flatMap(x => [300, 500, 700].map(y => ({ x, y }))).find(p => g.canPlace(0, 'wurm', p.x, p.y)); Object.assign(w, hole); assert(!g.build(w, 'wurm', hole.x, hole.y)); run(1);
     const pit = g.own(0, 'wurm')[0]; assert(pit.bld && !pit.done && g.pop(0).used === 6 + 8, '흙무덤도 인구를 쓴다'); assert.equal(g.digs(0, 'wurm'), '이미 깨어 있음'); g.ev.length = 0; run(TITANS.wurm.time); const t = g.own(0, 'wurm'); assert(t.length === 1 && t[0].unit && !g.ev.some(e => e.t === 'die') && g.ev.some(e => e.k === 'titan'), '흙무덤에서 깨어난다'); assert.notEqual(w.order.t, 'raise');
     const foe = g.spawnUnit(1, 'c', 900, 500); t[0].hp = 100; g.hurt(t[0], foe, 50); assert.equal(t[0].hp, 100 + 50 * TITANS.wurm.devour, '먹은 만큼 아문다'); foe.hp = 0;
     const s = g.sites.find(f => f.kind === 'nuke'); Object.assign(t[0], { x: s.x, y: s.y + 40, order: { t: 'idle' } }); Object.assign(s, { dead: 0, amt: 1, side: 0 }); run(GRID.meal / 4 - .3); assert(!s.dead); run(.6); assert(s.dead, '웨어웜은 네 배로 먹는다');
@@ -109,9 +109,9 @@ if (!only || only === 'rules') { // 로봇과 거대 생물
 }
 if (!only || only === 'rules') { // 지능 탄생
   const g = new Game({ w: 1728, h: 940, items: icons(12), factions: ['brood', 'dawn'], auto: [false, false] }), B = g.sides[0], run = t => { for (let i = 0; i < 30 * t; i++) g.step(); };
-  const lab = g.spawnBld(0, 'lab', 700, 200, true); B.mineral = B.gas = 999; assert.equal(g.research(lab, 'mind'), '깊은 흙을 먼저 연구해야 합니다'); g.learn(0, 'deep'); assert(!g.research(lab, 'mind'));
+  const lab = g.spawnBld(0, 'lab', 700, 200, true); B.mineral = B.gas = 999; assert.equal(g.research(lab, 'mind'), '타이탄 발굴을 먼저 연구해야 합니다'); g.learn(0, 'deep'); assert(!g.research(lab, 'mind'));
   run(5); const slow = lab.qt; B.eaten = 3; run(5); assert(Math.abs((lab.qt - slow) / slow - (1 + 3 * MIND.web)) < .02, '먹은 자리가 많을수록 빨리 태어난다');
-  const spy = g.spawnUnit(1, 'scout', 760, 200); spy.order = { t: 'move', x: 760, y: 200 }; const q = lab.qt; run(2); assert(lab.stalled && lab.qt === q, '곁에 적이 있으면 멈춘다'); spy.hp = 0;
+  const spy = g.spawnUnit(1, 'scout', 760, 200); spy.order = { t: 'move', x: 760, y: 200 }; const q = lab.qt; run(2); assert(lab.stalled && lab.qt === q, '옆에 적이 있으면 멈춘다'); spy.hp = 0;
   const T = Object.fromEntries(Object.keys(TITANS).map((k, i) => { const u = g.spawnUnit(0, k, 860, 420); u.scan = 99; return [k, u]; })); for (const k in T) if (k !== 'wurm') assert.equal(g.skillOf(T[k]), null, '지능 전에는 본능뿐');
   assert.equal(Story.lines(g, { k: 'eaten', side: 0 })[0][0], 'brood'); g.ev.length = 0; run(PROJECT.mind.time); assert(B.mind && g.ev.some(e => e.k === 'mindDone') && Story.chapter(g).includes('말하는 흙')); assert.equal(g.locked(0, 'mind'), '이미 끝낸 연구입니다');
   assert.equal(Story.lines(g, { k: 'eaten', side: 0 })[0][0], 'mind', '지능 뒤에는 문장으로 말한다'); for (const k in Story.SPOKEN) assert(Story.LINES[k].some(l => l[0] === 'brood' || l[0] === 'me' || l[2] === 'brood' || l[0] === 'foe'), k);
@@ -123,7 +123,7 @@ if (!only || only === 'rules') { // 지능 탄생
   { const u = only1('enkidu'), n = foe('a', 960, 900), m = g.own(0, 'mite').length; assert(!g.cast([u])); assert.equal(g.own(0, 'mite').length, m + 3); n.hp = 0; for (const x of g.own(0, 'mite')) x.hp = 0; }
   { const u = only1('troll'); u.order = { t: 'amove', x: 1200, y: 500 }; u.scan = 0; u.hp = u.max * .3; run(.2); assert.equal(u.order.t, 'heal', '크게 다치면 물러난다'); run(40); assert(u.hp > u.max * MIND.back && u.order.t !== 'heal', '아물고 돌아온다');
     u.hp = 100; u.order = { t: 'idle' }; u.fled = 0; run(.5); u.order = { t: 'move', x: 1000, y: 600 }; run(.5); assert.equal(u.order.t, 'move', '플레이어의 명령이 먼저다'); }
-  lab.hp = 0; g.ev.length = 0; run(.1); assert(!B.mind && g.ev.some(e => e.k === 'mindLost') && g.skillOf(only1('troll')) === null, '번데기꽃을 잃으면 지능이 잠든다');
+  lab.hp = 0; g.ev.length = 0; run(.1); assert(!B.mind && g.ev.some(e => e.k === 'mindLost') && g.skillOf(only1('troll')) === null, '코쿤랩을 잃으면 지능이 잠든다');
 }
 if (!only || only === 'rules') { // 지도: 지형, 길찾기, 장벽
   for (const map in MAPS) for (const [w, h] of [[1728, 940], [1440, 700], [2560, 1230]]) for (const n of [0, 60]) {
@@ -165,11 +165,11 @@ if (!only || only === 'rules') { // 공중 부대, 수송, 최후의 무기
   const make = (f, map = null) => { const g = new Game({ w: 1728, h: 940, map, items: icons(12), factions: f, auto: f.map(() => false) }); return [g, t => { for (let i = 0; i < 30 * t; i++) { for (const s of g.sides) s.mineral = s.gas = s.chip = 999; g.step(); } }]; };
   for (const f of F) { const U = FACTIONS[f].units; assert(U.jet.fly && U.jet.dmg && U.van.fly && !U.van.dmg, f); }
   { const [g, run] = make(['dawn', 'on'], 'pass'); run(.1); const van = g.spawnUnit(0, 'van', 864, 470), men = Array.from({ length: 7 }, (_, i) => g.spawnUnit(0, 'a', 820 + i * 14, 500)), pop = g.pop(0).used; for (const m of men) m.scan = 99;
-    assert(g.load(g.spawnUnit(0, 'van', 40, 900)), '둘레에 아무도 없다'); assert(!g.load(van)); run(5); assert.equal(van.load.length, VAN.seats, '다섯까지만 탄다'); assert.equal(g.own(0, 'a').length, 2); assert.equal(g.pop(0).used, pop + 2, '탄 부대도 인구를 쓴다'); assert(g.load(van), '자리가 없다');
+    assert(g.load(g.spawnUnit(0, 'van', 40, 900)), '주변에 아무도 없다'); assert(!g.load(van)); run(5); assert.equal(van.load.length, VAN.seats, '다섯까지만 탄다'); assert.equal(g.own(0, 'a').length, 2); assert.equal(g.pop(0).used, pop + 2, '탄 부대도 인구를 쓴다'); assert(g.load(van), '자리가 없다');
     const L = g.land, i = L.rock.findIndex((v, i) => v && L.mid(i).x > 1100), p = L.mid(i); assert(!g.drop(van, p.x, p.y)); run(9); assert.equal(g.own(0, 'a').length, 7); assert(g.own(0, 'a').every(u => !L.rock[L.at(u.x, u.y)] && g.byId.get(u.id) === u), '바위 위에 내리면 옆 빈 땅에 선다');
     const w = g.own(0, 'worker')[0]; Object.assign(w, { x: van.x + 90, y: van.y }); const jet = g.spawnUnit(0, 'jet', van.x, van.y); g.smart([w, jet], van.x, van.y); assert(w.order.t === 'board' && jet.order.t !== 'board', '일꾼은 타고 나는 유닛은 못 탄다'); run(4); assert.equal(van.load.length, 1); van.hp = 0; run(.1); assert(!g.own(0, 'worker').includes(w), '격추되면 함께 잃는다'); }
   { const [g, run] = make(['dawn', 'on', 'brood']); run(.1); const w = g.own(0, 'worker')[0]; g.spawnBld(0, 'lab', 700, 160, true); assert(g.build(w, 'pad', 800, 300).includes('연구 필요')); g.learn(0, 'last'); const pad = g.spawnBld(0, 'pad', 800, 300, true); assert.equal(g.unfit(0, 'pad'), '발사대는 하나면 됩니다'); assert(g.launch(pad));
-    run(10); const spy = g.spawnUnit(1, 'a', 860, 300); spy.def = { ...spy.def, dmg: 0 }; spy.scan = 99; const f = pad.fuel; run(2); assert(pad.stalled && pad.fuel === f && Story.goal(g).includes('발사대'), '곁에 적이 있으면 멈춘다'); spy.hp = 0; run(ARMS.star.fuel); assert(pad.fuel === 1);
+    run(10); const spy = g.spawnUnit(1, 'a', 860, 300); spy.def = { ...spy.def, dmg: 0 }; spy.scan = 99; const f = pad.fuel; run(2); assert(pad.stalled && pad.fuel === f && Story.goal(g).includes('발사대'), '옆에 적이 있으면 멈춘다'); spy.hp = 0; run(ARMS.star.fuel); assert(pad.fuel === 1);
     const van = g.spawnUnit(1, 'van', 1500, 800); van.load = [g.spawnUnit(1, 'a', 1500, 800)]; g.ents = g.ents.filter(e => e !== van.load[0]); const golem = g.spawnUnit(2, 'golem', 1600, 100), held = g.spawnUnit(1, 'b', 900, 400); held.side = 0; held.revert = g.time + 1; assert(!g.launch(pad)); run(1); assert.equal(golem.side, 2, '떠오르는 동안은 아직'); run(16);
     assert(g.ents.every(e => !e.unit || e.side === 0 && e.home === 0) && van.load[0].side === 0, '하늘 아래 모든 유닛이 넘어온다'); assert(held.side === 0 && g.own(1).length && g.own(1).every(e => e.bld), '건물은 그대로'); g.learn(0, 'A1'); const b = g.spawnUnit(1, 'a', 1, 1); g.turn(b, 0); b.def = { ...b.def, form: 'A1' }; g.learn(0, 'A2'); assert.equal(g.skillOf(b), null); assert(g.launch(pad), '다시 채워야 한다'); }
   { const [g, run] = make(['on', 'dawn']); run(.1); const [c, h] = [g.own(0, 'core')[0], g.spawnBld(0, 'home', 700, 200, true)], foe = g.spawnUnit(1, 'a', 1300, 200), mine = { side: 1, def: {}, x: 0, y: 0 }; assert(g.parallel(0)); g.learn(0, 'last'); assert(!g.parallel(0)); assert(g.parallel(0), '한 번에 하나'); run(10); const p = g.sides[0].link.p; g.hurt(mine, h, 5); run(1); assert(g.sides[0].link.p - p < .01, '건물이 맞으면 멈춘다');

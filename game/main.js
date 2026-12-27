@@ -29,7 +29,7 @@ function talk(now) {
 // ── 메뉴 ──
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 function menu(title, text, resume) {
-  const m = $('menu'); $('talk').hidden = true; m.replaceChildren(el('h1', { textContent: title }, ...(title === 'AGI WAR' ? [el('small', { textContent: '1.3 베타' })] : [])), el('p', { textContent: text })); m.hidden = false;
+  const m = $('menu'); $('talk').hidden = true; m.replaceChildren(el('h1', { textContent: title }, ...(title === 'AGI WAR' ? [el('small', { textContent: '1.4 베타' })] : [])), el('p', { textContent: text })); m.hidden = false;
   if (resume) return m.append(el('div', { className: 'row' }, el('button', { className: 'go', textContent: '계속하기', onclick: pause }), el('button', { textContent: camp ? '훈련 그만하기' : '새 게임', onclick: title0 }), el('button', { textContent: '단축키', onclick: help }), el('button', { textContent: '바탕화면으로 돌아가기', onclick: quit })));
   const cards = el('div', { className: 'cards' });
   for (const [k, f] of Object.entries(FACTIONS)) {
@@ -60,7 +60,7 @@ function help() {
   $('help').replaceChildren(el('div', {}, el('h2', { textContent: '단축키' }), el('div', { className: 'keys' }, ...HELP.keys.map(([name, rows]) => el('section', {}, el('h3', { textContent: name }), ...rows.map(([k, d]) => el('p', {}, el('kbd', { textContent: k }), el('span', { textContent: d })))))), el('h2', { textContent: '첫 판 순서' }), el('ol', {}, ...HELP.steps.map(t => el('li', { textContent: t }))), el('button', { className: 'go', textContent: '닫기', onclick: help })));
   $('help').hidden = false; $('help').querySelector('button').focus();
 }
-function title0() { g = null; camp = cue = null; $('camp').hidden = true; Sound.music('title'); for (const i of ['hud', 'res', 'bpause']) $(i).hidden = true; menu('AGI WAR', '모델이 스스로 다음 모델을 만들려 하자 서버가 바탕화면을 1도 데웠습니다. 그 생각에는 전기와 칩이 듭니다. 문을 열려는 자, 닫으려는 자, 발전소까지 먹어치우는 자가 맞붙습니다. 실제 파일은 건드리지 않습니다.'); }
+function title0() { g = null; camp = cue = null; $('camp').hidden = true; Sound.music('title'); for (const i of ['hud', 'res', 'bpause']) $(i).hidden = true; menu('AGI WAR', 'AI가 스스로 더 똑똑해지려고 전기를 많이 쓰면서 바탕화면이 1도 더워졌습니다. 더 강해지려는 AI, 막으려는 인간, 다 먹어 버리려는 벌레가 싸웁니다. 내 실제 파일은 건드리지 않습니다.'); }
 function start(train) {
   Sound.init(); heat = heatAt = warTill = 0; Sound.music(pick);
   const others = Object.keys(FACTIONS).filter(f => f !== pick);
@@ -74,7 +74,7 @@ function start(train) {
   talkQ = train ? [] : [...Story.OPENING[g.sides.map(s => s.f).sort().join()]]; talkEnd = 0; $('talk').hidden = true;
   camp = cue = null; roll = false; $('camp').hidden = !train; if (train) { camp = new Bootcamp.Camp(g, null); g.look(); const left = g.own(0, 'core')[0].x > W / 2; Object.assign($('camp').style, { left: left ? I.left + 12 + 'px' : '', right: left ? '' : I.right + 12 + 'px', top: I.top + 50 + 'px', maxHeight: H - 62 + 'px' }); $('camp').style.setProperty('--fc', mine().def.color); }
 }
-function pause() { if (!g || g.winner !== null) return; paused = !paused; if (paused) menu('일시정지', '전장이 멈췄습니다. 대사와 연구도 함께 기다립니다.', true); else { $('menu').hidden = true; talkEnd = 0; } }
+function pause() { if (!g || g.winner !== null) return; paused = !paused; if (paused) menu('일시정지', '게임이 멈췄습니다. 연구와 대사도 함께 멈춥니다.', true); else { $('menu').hidden = true; talkEnd = 0; } }
 
 // ── 부트캠프 ──
 const ui = () => ({ sel, menu: buildMenu, mode });
@@ -121,7 +121,7 @@ function commands() {
     const robots = first.type === 'forge' && d.units.fg, list = first.type === 'forge' && buildMenu === 'air' ? ['jet', 'van'] : robots && buildMenu ? ROBOTS : { core: ['worker', 'scout'], forge: ['a', 'b', 'c', ...Object.keys(elite(mine().f)), ...(d.units.grok ? ['grok'] : [])] }[first.type] || [];
     list.forEach((u, i) => { const k = d.units[u], why = g.barred(0, u); out.push({ key: KEYS[i], name: k.name + (k.count ? ' ×' + k.count : ''), sub: why || cost(k.cost).replace(/ · (.+) · /, '\n$1 '), tip: k.text ? `${k.text} (${cost(k.cost)})` : '', off: !!why || !g.canPay(0, k.cost), run() { const b = s.filter(b => b.type === first.type && b.done).sort((a, b) => a.queue.length - b.queue.length)[0]; tryDo(g.train(b, u)); } }); });
     if (first.type === 'forge' && !buildMenu) out.push({ key: 'F', name: '공중', sub: '공격, 수송', run() { buildMenu = 'air'; } });
-    if (first.type === 'core' && mine().f === 'on') { const why = g.idleArm(0, 'link'); out.push({ key: 'E', name: ARMS.link.name, sub: why || cost(ARMS.link.cost), tip: `모든 건물을 ${ARMS.link.time}초 동안 이으면 적의 모든 유닛을 해킹합니다 (${cost(ARMS.link.cost)})`, off: !!why || !g.canPay(0, ARMS.link.cost), run: () => tryDo(g.parallel(0)) }); }
+    if (first.type === 'core' && mine().f === 'on') { const why = g.idleArm(0, 'link'); out.push({ key: 'E', name: ARMS.link.name, sub: why || cost(ARMS.link.cost), tip: `모든 건물을 ${ARMS.link.time}초 동안 연결하면 적의 모든 유닛을 해킹합니다 (${cost(ARMS.link.cost)})`, off: !!why || !g.canPay(0, ARMS.link.cost), run: () => tryDo(g.parallel(0)) }); }
     if (first.type === 'pad') out.push({ key: 'R', name: '스타쉽 발사', sub: first.fuel >= 1 ? '준비 끝' : `연료 ${(first.fuel || 0) * 100 | 0}%${first.stalled ? ' · 방해받아 멈춤' : ''}`, tip: '스타링크가 퍼지며 닿은 적 유닛을 모두 데려옵니다', off: !(first.fuel >= 1), run: () => tryDo(g.launch(first)) });
     if (robots || first.type === 'forge' && buildMenu) out.push(buildMenu ? { key: 'Esc', name: '뒤로', sub: '', run() { buildMenu = false; } } : { key: 'B', name: '로봇', sub: mine().tech.has('deep') ? '네 종류 고르기' : DEEP.name[mine().f] + ' 연구 필요', off: !mine().tech.has('deep'), run() { buildMenu = true; } });
     if (first.type === 'lab') { // 계통마다 다음 단계 하나씩. 먼저 고른 쪽이 최종 변신으로 이어진다
@@ -145,7 +145,7 @@ function commands() {
     return out;
   }
   if (buildMenu && workers.length) {
-    ['core', 'home', 'forge', 'lab', 'tower', ...(g.land.gates.length ? ['wall'] : []), ...(d.blds.pad ? ['pad'] : [])].forEach((b, i) => { const k = d.blds[b], no = g.unfit(0, b); out.push({ key: b === 'pad' ? 'G' : KEYS[i], name: k.name, sub: no || cost(k.cost), tip: ROLE[b], off: !!no || !g.canPay(0, k.cost) || (k.need && !g.has(0, k.need)), run() { if (no) return tryDo(no); if (k.need && !g.has(0, k.need)) return tryDo(d.blds[k.need].name + '이(가) 필요합니다'); if (!g.canPay(0, k.cost)) return tryDo('자원이 부족합니다'); mode = { build: b }; } }); });
+    ['core', 'home', 'forge', 'lab', 'tower', ...(g.land.gates.length ? ['wall'] : []), ...(d.blds.pad ? ['pad'] : [])].forEach((b, i) => { const k = d.blds[b], no = g.unfit(0, b); out.push({ key: b === 'pad' ? 'G' : KEYS[i], name: k.name, sub: no || cost(k.cost), tip: ROLE[b], off: !!no || !g.canPay(0, k.cost) || (k.need && !g.has(0, k.need)), run() { if (no) return tryDo(no); if (k.need && !g.has(0, k.need)) return tryDo(d.blds[k.need].name + ' 건물이 먼저 필요합니다'); if (!g.canPay(0, k.cost)) return tryDo('자원이 부족합니다'); mode = { build: b }; } }); });
     out.push({ key: 'Esc', name: '뒤로', sub: '', run() { buildMenu = false; } });
     return out;
   }
@@ -153,7 +153,7 @@ function commands() {
   const eyes = s.filter(u => u.type === 'scout');
   if (eyes.length) out.push({ key: 'F', name: '자동 정찰', sub: eyes.every(u => u.order.t === 'explore') ? '정찰 중' : '어두운 곳을 밝힘', run() { eyes.forEach(u => u.order = { t: 'explore' }); chat(eyes[0], true); } });
   const vans = s.filter(u => u.type === 'van'), full = vans.filter(v => v.load && v.load.length);
-  if (vans.length) out.push({ key: 'E', name: '태우기', sub: `${vans.reduce((n, v) => n + (v.load || []).length, 0)}/${vans.length * VAN.seats}`, tip: '둘레의 지상 부대를 가까운 순서로 부릅니다. 부대를 골라 수송선을 오른쪽 클릭해도 탑니다', off: vans.every(v => !g.seats(v)), run() { const e = vans.map(v => g.load(v)); tryDo(e.every(Boolean) && e[0]); chat(vans[0], true); } }, { key: 'R', name: '내리기', sub: full.length ? '내릴 곳 클릭' : '빈 수송선', off: !full.length, run() { if (!full.length) return tryDo('태운 부대가 없습니다'); mode = { drop: true }; } });
+  if (vans.length) out.push({ key: 'E', name: '태우기', sub: `${vans.reduce((n, v) => n + (v.load || []).length, 0)}/${vans.length * VAN.seats}`, tip: '주변의 지상 부대를 가까운 순서로 부릅니다. 부대를 골라 수송선을 오른쪽 클릭해도 탑니다', off: vans.every(v => !g.seats(v)), run() { const e = vans.map(v => g.load(v)); tryDo(e.every(Boolean) && e[0]); chat(vans[0], true); } }, { key: 'R', name: '내리기', sub: full.length ? '내릴 곳 클릭' : '빈 수송선', off: !full.length, run() { if (!full.length) return tryDo('태운 부대가 없습니다'); mode = { drop: true }; } });
   if (mine().f === 'brood' && s.some(u => u.unit && u.def.titan)) { const why = g.idleArm(0, 'ring'); out.push({ key: 'E', name: ARMS.ring.name, sub: why || cost(ARMS.ring.cost), tip: `거대 생물 모두가 클릭한 곳을 둘러쌉니다. 제자리에서 ${ARMS.ring.hold}초를 버티면 고리 안의 적 유닛이 모두 내 것이 됩니다`, off: !!why || !g.canPay(0, ARMS.ring.cost), run() { if (why) return tryDo(why); mode = { ring: true }; } }); }
   const able = s.filter(u => g.skillOf(u));
   if (able.length) {
@@ -164,7 +164,7 @@ function commands() {
   if (workers.length && mine().f === 'brood') out.push({ key: 'T', name: '흙에서 캐기', sub: mine().tech.has('deep') ? '거대 생물 고르기' : DEEP.name.brood + ' 연구 필요', off: !mine().tech.has('deep'), run() { buildMenu = 'dig'; } });
   return out;
 }
-const ROLE = { core: '일꾼을 만들고 자원을 모읍니다', home: '인구를 늘립니다', forge: '전투 부대를 만듭니다', lab: '변신, 기술, 무기를 연구합니다', tower: '다가오는 적을 공격합니다', wall: '입구를 막습니다. 내 부대는 지나가고 적의 지상 부대는 부숴야 지나갑니다', pad: '연료가 차면 스타쉽을 쏩니다. 곁에 적이 있으면 멈춥니다' };
+const ROLE = { core: '일꾼을 만들고 자원을 모읍니다', home: '인구를 늘립니다', forge: '전투 부대를 만듭니다', lab: '변신, 기술, 무기를 연구합니다', tower: '다가오는 적을 공격합니다', wall: '입구를 막습니다. 내 부대는 지나가고 적의 지상 부대는 부숴야 지나갑니다', pad: '연료가 차면 스타쉽을 쏩니다. 옆에 적이 있으면 멈춥니다' };
 // 유닛이 말한다. 자막은 머리 위에 뜬다
 function chat(u, order, any) { const text = u && u.unit && (u.side === 0 || any) && Sound.say(u.f, u.type, order, g.sides[u.home].mind); if (text) bubble = { u, text, end: performance.now() + 1100 + text.length * 70 }; else if (u && u.bld) Sound.play('select', u.f, .1); return !!text; }
 const obey = u => u.length && chat(u.find(fights) || u[0], true) || Sound.play('dig', null, .1);
@@ -178,13 +178,13 @@ const call = k => { if (groups[k]) { sel = groups[k].filter(o => o.hp > 0); buil
 function fill(id, key, make) { if (put[id] === key) return; put[id] = key; $(id).replaceChildren(...make()); }
 function hud() {
   const s = mine(), p = g.pop(0), t = g.time | 0;
-  $('rm').textContent = s.mineral; $('rg').textContent = s.gas; $('rc').textContent = s.chip; $('rc').previousElementSibling.className = s.f === 'brood' ? 'c dirt' : 'c'; $('rc').parentNode.title = s.f === 'brood' ? '오염' : '칩'; $('re').textContent = s.f === 'brood' ? `포식 ${s.eaten}` : `전기 ${g.power(0)}`; $('rp').textContent = `${p.used}/${p.cap}`; $('rv').textContent = s.f === 'on' ? `모델 v1.${s.ver}` : s.f === 'brood' ? `톡톡이 ${g.own(0, 'mite').length}` : ''; $('rt').textContent = `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
+  $('rm').textContent = s.mineral; $('rg').textContent = s.gas; $('rc').textContent = s.chip; $('rc').previousElementSibling.className = s.f === 'brood' ? 'c dirt' : 'c'; $('rc').parentNode.title = s.f === 'brood' ? '오염' : '칩'; $('re').textContent = s.f === 'brood' ? `먹은 횟수 ${s.eaten}` : `전기 ${g.power(0)}`; $('rp').textContent = `${p.used}/${p.cap}`; $('rv').textContent = s.f === 'on' ? `모델 v1.${s.ver}` : s.f === 'brood' ? `미니버그 ${g.own(0, 'mite').length}` : ''; $('rt').textContent = `${t / 60 | 0}:${String(t % 60).padStart(2, '0')}`;
   // 두 진영의 프로젝트는 서로에게 공개된다
   const rows = g.sides.flatMap((x, i) => { if (x.gone) return []; const a = g.arming(i); if (a) return [[i, `${who(i)} · ${a.name}`, Math.min(1, a.p), a.raw ? '짓는 중' : a.p >= 1 ? '발사 준비' : a.held ? '멈춤' : '준비 중']]; const k = Object.keys(PROJECT).find(k => PROJECT[k].f === x.f); if (!k) return []; const b = g.projectOf(i), done = x[PROJECT[k].done], shut = k === 'rsi' && g.foes(i).some(o => o.sealed);
     return [[i, `${who(i)} · ${PROJECT[k].name}`, done ? 1 : b ? b.qt / PROJECT[k].time : x.ckpt, done ? '완료' : shut ? '봉인됨' : b ? (b.stalled ? '방해받아 멈춤' : '진행 중') : x.ckpt ? '중단' : '대기']]; });
   const fb = g.fab, owner = fb.side === null ? '주인 없음' : `${who(fb.side)} 차지`, took = fb.hold / FAB.take;
   rows.unshift([fb.hold ? fb.by : fb.side ?? 0, '초미세 팹', fb.hold ? took : fb.side === null ? 0 : 1, fb.busy ? '교전 중' : fb.hold ? `${who(fb.by)} 점령 중` : owner]);
-  const eats = i => g.sides[i].f === 'brood' ? `포식 ${g.sides[i].eaten}` : `전기 ${g.power(i)}`, rare = g.sides.findIndex((_, i) => g.owns(i, 'rare'));
+  const eats = i => g.sides[i].f === 'brood' ? `먹은 횟수 ${g.sides[i].eaten}` : `전기 ${g.power(i)}`, rare = g.sides.findIndex((_, i) => g.owns(i, 'rare'));
   $('grid').textContent = g.sides.map((x, i) => `${who(i)} ${x.gone ? '전멸' : eats(i)}`).join(' · ') + ` · 희토류 ${rare < 0 ? '주인 없음' : who(rare)}`;
   $('plot').querySelector('b').textContent = camp ? '부트캠프' : Story.chapter(g); $('plot').querySelector('p').textContent = camp ? '상대는 공격하지 않습니다. 자원은 저절로 차고, 만들기와 연구는 여섯 배 빠릅니다.' : Story.goal(g);
   fill('bars', JSON.stringify(rows.map(r => [r[0], r[1], r[2] * 200 | 0, r[3]])), () => rows.map(([i, name, v, st]) => { const e = el('div', {}, el('span', { textContent: name }), el('span', { textContent: `${st} ${v * 100 | 0}%` }), el('i')); e.style.setProperty('--v', v * 100 + '%'); e.style.setProperty('--t', Art.TEAM[i]); return e; }));
@@ -308,7 +308,7 @@ function draw(t, dt) {
     c.strokeStyle = b.stalled ? '#ff7a5c' : FACTIONS[b.f].color; c.lineWidth = 2; c.globalAlpha = .8; c.setLineDash([10, 8]); c.lineDashOffset = b.stalled ? 0 : -t * 30; c.beginPath(); c.arc(b.x, b.y, GUARD_R, 0, Art.TAU); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     Art.glow(c, b.x, b.y, b.r * (1.8 + Math.sin(t * 3) * .2), FACTIONS[b.f].color + '99');
   }
-  for (const [i, s] of g.sides.entries()) if (s.f === 'brood') { // 균사망: 알굴과 먹은 자리를 잇는 실. 지능이 자라면 신호가 흐른다
+  for (const [i, s] of g.sides.entries()) if (s.f === 'brood') { // 균사 네트워크: 에그룸과 먹은 자리를 잇는 실. 지능이 자라면 신호가 흐른다
     const knots = [...shown.filter(e => e.bld && !e.def.wall && e.side === i && e.done), ...g.sites.filter(f => f.dead && f.husk === i)], live = s.mind || !!g.projectOf(i);
     c.lineCap = 'round'; knots.forEach((b, n) => { if (!n) return; const a = knots.slice(0, n).reduce((p, q) => dist(p, b) < dist(q, b) ? p : q), L = dist(a, b), nx = (a.y - b.y) / L, ny = (b.x - a.x) / L;
       for (const w of [-1, 0, 1]) { const bend = Math.sin(b.x + w * 2) * L * .13 + w * 9, mx = (a.x + b.x) / 2 + nx * bend, my = (a.y + b.y) / 2 + ny * bend; c.globalAlpha = w ? .35 : .6; c.strokeStyle = '#f2ead0'; c.lineWidth = w ? 1 : 2; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mx, my, b.x, b.y); c.stroke();
